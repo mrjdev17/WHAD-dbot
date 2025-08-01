@@ -1,0 +1,583 @@
+{
+    "webhooks": [
+        {
+            "name": "Elite Memecoin Traders",
+            "webhook_url": "https://discord.com/api/webhooks/1378762506285093097/Hj14SqOC1ytyeVd306N-yZIwTZynCTs0HvHmDrviK4vOL4RL6AoTApj2lSvZO-FPtqnm",
+            "filters": {
+                "copyability_score": {
+                    "enabled": false,
+                    "min": 60,
+                    "max": null
+                },
+                "winrate": {
+                    "enabled": false,
+                    "min": 60,
+                    "max": null
+                },
+                "total_tokens_traded": {
+                    "enabled": false,
+                    "min": 17,
+                    "max": null
+                },
+                "overall_roi": {
+                    "enabled": false,
+                    "min": 10,
+                    "max": null
+                },
+                "median_trade_roi": {
+                    "enabled": false,
+                    "min": 20,
+                    "max": null
+                },
+                "total_realized_pnl_usd": {
+                    "enabled": false,
+                    "min": 1000,
+                    "max": null
+                },
+                "median_market_cap": {
+                    "enabled": false,
+                    "min": 50000,
+                    "max": 2000000
+                },
+                "last_trade": {
+                    "enabled": false,
+                    "min": null,
+                    "max": 5
+                },
+                "median_hold_time_mins": {
+                    "enabled": false,
+                    "min": 3,
+                    "max": 4320
+                },
+                "alpha_score": {
+                    "enabled": false,
+                    "min": 70,
+                    "max": null
+                },
+                "authenticity_score": {
+                    "enabled": false,
+                    "min": 60,
+                    "max": null
+                },
+                "consistency_score": {
+                    "enabled": false,
+                    "min": 60,
+                    "max": null
+                },
+                "timing_score": {
+                    "enabled": false,
+                    "min": 60,
+                    "max": null
+                },
+                "risk_score": {
+                    "enabled": false,
+                    "min": 50,
+                    "max": null
+                },
+                "signal_strength": {
+                    "enabled": false,
+                    "min": 60,
+                    "max": null
+                },
+                "winning_trades": {
+                    "enabled": false,
+                    "min": 15,
+                    "max": null
+                },
+                "losing_trades": {
+                    "enabled": false,
+                    "min": null,
+                    "max": 10
+                },
+                "total_investment": {
+                    "enabled": false,
+                    "min": 1000,
+                    "max": null
+                },
+                "total_return": {
+                    "enabled": false,
+                    "min": 3000,
+                    "max": null
+                },
+                "max_winning_streak": {
+                    "enabled": false,
+                    "min": 5,
+                    "max": null
+                },
+                "max_losing_streak": {
+                    "enabled": false,
+                    "min": null,
+                    "max": 3
+                },
+                "avg_trade_roi": {
+                    "enabled": false,
+                    "min": 30,
+                    "max": null
+                },
+                "roi_p75": {
+                    "enabled": false,
+                    "min": 50,
+                    "max": null
+                },
+                "roi_p25": {
+                    "enabled": false,
+                    "min": -40,
+                    "max": null
+                },
+                "roi_p90": {
+                    "enabled": false,
+                    "min": 100,
+                    "max": null
+                },
+                "profit_p75_usd": {
+                    "enabled": false,
+                    "min": 100,
+                    "max": null
+                },
+                "avg_hold_time_mins": {
+                    "enabled": false,
+                    "min": 15,
+                    "max": 4320
+                },
+                "avg_liquidity": {
+                    "enabled": false,
+                    "min": 10000,
+                    "max": null
+                },
+                "total_buys": {
+                    "enabled": false,
+                    "min": 10,
+                    "max": null
+                },
+                "total_sells": {
+                    "enabled": false,
+                    "min": 5,
+                    "max": null
+                },
+                "sells_buys_ratio": {
+                    "enabled": false,
+                    "min": 0.5,
+                    "max": null
+                },
+                "total_unrealized_pnl_usd": {
+                    "enabled": false,
+                    "min": 0,
+                    "max": null
+                },
+                "net_pnl_sum_components_usd": {
+                    "enabled": false,
+                    "min": 2000,
+                    "max": null
+                },
+                "num_open_positions": {
+                    "enabled": false,
+                    "min": 0,
+                    "max": null
+                },
+                "last_trade_hours_ago": {
+                    "enabled": false,
+                    "min": null,
+                    "max": 72
+                },
+                "profile_label": {
+                    "enabled": false,
+                    "values": ["Alpha Farmer", "Signal Hunter"]
+                },
+                "risk_label": {
+                    "enabled": false,
+                    "values": ["Low Risk", "Medium Risk"]
+                },
+                "activity_label": {
+                    "enabled": false,
+                    "values": ["Hyperactive", "Active"]
+                }
+            }
+        },
+        {
+            "name": "High Volume Scalpers",
+            "webhook_url": "https://discord.com/api/webhooks/1378762596458434650/rGpNR3ZmI9CY0AGrhIRQYo-iIhuaE_sDgZSkResrEi6PviuHbIv_uv7ByI4BXxl1UBko",
+            "filters": {
+                "copyability_score": {
+                    "enabled": false,
+                    "min": 45,
+                    "max": null
+                },
+                "total_tokens_traded": {
+                    "enabled": false,
+                    "min": 10,
+                    "max": null
+                },
+                "winrate": {
+                    "enabled": false,
+                    "min": 40,
+                    "max": null
+                },
+                "median_hold_time_mins": {
+                    "enabled": false,
+                    "min": 5,
+                    "max": 720
+                },
+                "overall_roi": {
+                    "enabled": false,
+                    "min": 10,
+                    "max": null
+                },
+                "last_trade": {
+                    "enabled": false,
+                    "min": null,
+                    "max": 2
+                },
+                "median_market_cap": {
+                    "enabled": false,
+                    "min": 20000,
+                    "max": 1000000
+                },
+                "alpha_score": {
+                    "enabled": false,
+                    "min": 60,
+                    "max": null
+                },
+                "authenticity_score": {
+                    "enabled": false,
+                    "min": 60,
+                    "max": null
+                },
+                "consistency_score": {
+                    "enabled": false,
+                    "min": 60,
+                    "max": null
+                },
+                "timing_score": {
+                    "enabled": false,
+                    "min": 70,
+                    "max": null
+                },
+                "risk_score": {
+                    "enabled": false,
+                    "min": 40,
+                    "max": null
+                },
+                "signal_strength": {
+                    "enabled": false,
+                    "min": 50,
+                    "max": null
+                },
+                "winning_trades": {
+                    "enabled": false,
+                    "min": 30,
+                    "max": null
+                },
+                "losing_trades": {
+                    "enabled": false,
+                    "min": null,
+                    "max": 20
+                },
+                "total_investment": {
+                    "enabled": false,
+                    "min": 5000,
+                    "max": null
+                },
+                "total_return": {
+                    "enabled": false,
+                    "min": 10000,
+                    "max": null
+                },
+                "max_winning_streak": {
+                    "enabled": false,
+                    "min": 3,
+                    "max": null
+                },
+                "max_losing_streak": {
+                    "enabled": false,
+                    "min": null,
+                    "max": 5
+                },
+                "median_trade_roi": {
+                    "enabled": false,
+                    "min": 15,
+                    "max": null
+                },
+                "avg_trade_roi": {
+                    "enabled": false,
+                    "min": 20,
+                    "max": null
+                },
+                "roi_p75": {
+                    "enabled": false,
+                    "min": 40,
+                    "max": null
+                },
+                "roi_p25": {
+                    "enabled": false,
+                    "min": -30,
+                    "max": null
+                },
+                "roi_p90": {
+                    "enabled": false,
+                    "min": 80,
+                    "max": null
+                },
+                "profit_p75_usd": {
+                    "enabled": false,
+                    "min": 50,
+                    "max": null
+                },
+                "avg_hold_time_mins": {
+                    "enabled": false,
+                    "min": 5,
+                    "max": 720
+                },
+                "avg_liquidity": {
+                    "enabled": false,
+                    "min": 50000,
+                    "max": null
+                },
+                "total_buys": {
+                    "enabled": false,
+                    "min": 30,
+                    "max": null
+                },
+                "total_sells": {
+                    "enabled": false,
+                    "min": 20,
+                    "max": null
+                },
+                "sells_buys_ratio": {
+                    "enabled": false,
+                    "min": 0.6,
+                    "max": null
+                },
+                "total_realized_pnl_usd": {
+                    "enabled": false,
+                    "min": 1000,
+                    "max": null
+                },
+                "total_unrealized_pnl_usd": {
+                    "enabled": false,
+                    "min": 0,
+                    "max": null
+                },
+                "net_pnl_sum_components_usd": {
+                    "enabled": false,
+                    "min": 1000,
+                    "max": null
+                },
+                "num_open_positions": {
+                    "enabled": false,
+                    "min": 0,
+                    "max": null
+                },
+                "last_trade_hours_ago": {
+                    "enabled": false,
+                    "min": null,
+                    "max": 48
+                },
+                "profile_label": {
+                    "enabled": false,
+                    "values": ["Consistent Performer", "Momentum Chaser"]
+                },
+                "risk_label": {
+                    "enabled": false,
+                    "values": ["Medium Risk", "High Risk"]
+                },
+                "activity_label": {
+                    "enabled": false,
+                    "values": ["Hyperactive", "Active"]
+                }
+            }
+        },
+        {
+            "name": "Gem Hunters",
+            "webhook_url": "https://discord.com/api/webhooks/1378762675173195868/5y930QZceQiUUtk-xSYWrTjkJYAbI8v57ZGxcLkwD6MacpuLEn_eTWa1OwzcB-7YddCT",
+            "filters": {
+                "copyability_score": {
+                    "enabled": false,
+                    "min": 30,
+                    "max": null
+                },
+                "median_market_cap": {
+                    "enabled": false,
+                    "min": null,
+                    "max": 500000
+                },
+                "overall_roi": {
+                    "enabled": false,
+                    "min": 50,
+                    "max": null
+                },
+                "median_trade_roi": {
+                    "enabled": false,
+                    "min": 33,
+                    "max": null
+                },
+                "winrate": {
+                    "enabled": false,
+                    "min": 35,
+                    "max": null
+                },
+                "total_tokens_traded": {
+                    "enabled": false,
+                    "min": 5,
+                    "max": null
+                },
+                "total_realized_pnl_usd": {
+                    "enabled": false,
+                    "min": 500,
+                    "max": null
+                },
+                "alpha_score": {
+                    "enabled": false,
+                    "min": 80,
+                    "max": null
+                },
+                "authenticity_score": {
+                    "enabled": false,
+                    "min": 70,
+                    "max": null
+                },
+                "consistency_score": {
+                    "enabled": false,
+                    "min": 60,
+                    "max": null
+                },
+                "timing_score": {
+                    "enabled": false,
+                    "min": 75,
+                    "max": null
+                },
+                "risk_score": {
+                    "enabled": false,
+                    "min": 40,
+                    "max": null
+                },
+                "signal_strength": {
+                    "enabled": false,
+                    "min": 70,
+                    "max": null
+                },
+                "winning_trades": {
+                    "enabled": false,
+                    "min": 8,
+                    "max": null
+                },
+                "losing_trades": {
+                    "enabled": false,
+                    "min": null,
+                    "max": 5
+                },
+                "total_investment": {
+                    "enabled": false,
+                    "min": 1000,
+                    "max": null
+                },
+                "total_return": {
+                    "enabled": false,
+                    "min": 5000,
+                    "max": null
+                },
+                "max_winning_streak": {
+                    "enabled": false,
+                    "min": 3,
+                    "max": null
+                },
+                "max_losing_streak": {
+                    "enabled": false,
+                    "min": null,
+                    "max": 3
+                },
+                "avg_trade_roi": {
+                    "enabled": false,
+                    "min": 50,
+                    "max": null
+                },
+                "roi_p75": {
+                    "enabled": false,
+                    "min": 100,
+                    "max": null
+                },
+                "roi_p25": {
+                    "enabled": false,
+                    "min": -20,
+                    "max": null
+                },
+                "roi_p90": {
+                    "enabled": false,
+                    "min": 200,
+                    "max": null
+                },
+                "profit_p75_usd": {
+                    "enabled": false,
+                    "min": 200,
+                    "max": null
+                },
+                "median_hold_time_mins": {
+                    "enabled": false,
+                    "min": 60,
+                    "max": 10080
+                },
+                "avg_hold_time_mins": {
+                    "enabled": false,
+                    "min": 60,
+                    "max": 10080
+                },
+                "avg_liquidity": {
+                    "enabled": false,
+                    "min": 5000,
+                    "max": null
+                },
+                "total_buys": {
+                    "enabled": false,
+                    "min": 8,
+                    "max": null
+                },
+                "total_sells": {
+                    "enabled": false,
+                    "min": 4,
+                    "max": null
+                },
+                "sells_buys_ratio": {
+                    "enabled": false,
+                    "min": 0.3,
+                    "max": null
+                },
+                "total_unrealized_pnl_usd": {
+                    "enabled": false,
+                    "min": 0,
+                    "max": null
+                },
+                "net_pnl_sum_components_usd": {
+                    "enabled": false,
+                    "min": 3000,
+                    "max": null
+                },
+                "num_open_positions": {
+                    "enabled": false,
+                    "min": 0,
+                    "max": null
+                },
+                "last_trade_hours_ago": {
+                    "enabled": false,
+                    "min": null,
+                    "max": 168
+                },
+                "last_trade": {
+                    "enabled": false,
+                    "min": null,
+                    "max": 7
+                },
+                "profile_label": {
+                    "enabled": false,
+                    "values": ["Alpha Farmer", "Signal Hunter", "Consistent Performer"]
+                },
+                "risk_label": {
+                    "enabled": false,
+                    "values": ["Low Risk", "Medium Risk", "High Risk"]
+                },
+                "activity_label": {
+                    "enabled": false,
+                    "values": ["Hyperactive", "Active", "Selective"]
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,158 @@
+/* Team Settings – Apple-inspired minimal style */
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 30px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 40px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.header-left h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.header-left p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-top: 5px; 
+}
+
+.card-glass {
+  width: 100%;
+  max-width: 560px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 20px;
+  padding: 48px 56px;
+  backdrop-filter: blur(16px) saturate(180%);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+  margin: 0 auto; /* Center the card */
+}
+
+.label-small {
+  font-size: 0.82rem;
+  color: rgba(255,255,255,0.7);
+  margin-bottom: 6px;
+}
+
+.input-pill {
+  display: flex;
+  width: 100%;
+}
+
+.input-pill input {
+  flex: 1;
+  background: rgba(255,255,255,0.06);
+  border: none;
+  border-radius: 12px 0 0 12px;
+  height: 44px;
+  padding: 0 16px;
+  color: #fff;
+  font-size: 0.95rem;
+}
+
+.input-pill input::placeholder { color: rgba(255,255,255,0.5); }
+
+.btn-test {
+  background: rgba(255,255,255,0.08);
+  border: none;
+  border-radius: 0 12px 12px 0;
+  padding: 0 18px;
+  color: #fff;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: background .15s ease;
+}
+
+.btn-test:hover { background: rgba(255,255,255,0.14); }
+
+.actions-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.btn-primary-apple {
+  background: #0A84FF;
+  border: none;
+  border-radius: 12px;
+  height: 44px;
+  padding: 0 28px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #fff;
+  transition: transform .12s ease;
+}
+
+.btn-primary-apple:hover { transform: scale(1.03); }
+
+.btn-clear {
+  background: rgba(255,255,255,0.12);
+  border: none;
+  border-radius: 12px;
+  height: 44px;
+  padding: 0 24px;
+  font-size: 0.9rem;
+  color: #fff;
+  transition: background .12s ease;
+}
+
+.btn-clear:hover { background: rgba(255,255,255,0.18); }
+
+.faq details {
+  margin-top: 32px;
+}
+
+.faq summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: rgba(255,255,255,0.7);
+  list-style: none;
+}
+
+.faq summary::-webkit-details-marker { display: none; }
+
+.faq ol {
+  margin-top: 12px;
+  padding-left: 20px;
+  font-size: 0.8rem;
+  color: rgba(255,255,255,0.65);
+}
+
+/* Success pulse */
+.btn-primary-apple.pulse-success {
+  animation: pulse 1s ease;
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(10,132,255,0.6); }
+  70% { box-shadow: 0 0 0 12px rgba(10,132,255,0); }
+  100% { box-shadow: 0 0 0 0 rgba(10,132,255,0); }
+}
+
+@media (max-width: 600px) {
+  .card-glass { padding: 32px 24px; }
+  .team-wrapper .page-title { font-size: 1.75rem; }
+  .actions-row { flex-direction: column; }
+  .btn-primary-apple, .btn-clear { width: 100%; justify-content: center; }
+}
+
+.sidebar-toggle-btn{background:transparent;border:none;color:rgba(255,255,255,0.85);font-size:1.2rem;cursor:pointer;margin-right:16px;transition:color .15s ease}.sidebar-toggle-btn:hover{color:#0A84FF} 

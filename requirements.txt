@@ -1,0 +1,40 @@
+# Build Dependencies (required to prevent distutils errors)
+setuptools>=65.0.0
+wheel>=0.38.0
+pip>=23.0.0
+
+# Flask Web Application Dependencies
+Flask==2.3.3
+Werkzeug==2.3.7
+Flask-SQLAlchemy==3.0.5
+Flask-Login==0.6.3
+
+# Database Support
+psycopg2-binary==2.9.7
+
+# Core Analysis Dependencies (required by legacy_whad.py)
+curl-cffi==0.6.2
+requests==2.31.0
+numpy==1.24.3
+pandas==2.0.3
+scipy==1.10.1
+
+# Excel Export and Charts
+openpyxl==3.1.2
+matplotlib==3.7.2
+
+# Configuration and Environment
+python-dotenv==1.0.0
+colorama==0.4.6
+
+# JSON Parsing (Performance)
+orjson==3.9.7
+
+# System monitoring for admin cost analysis
+psutil==5.9.6
+
+# SSL Certificates
+certifi==2023.7.22
+
+# HTTP Clients
+aiohttp==3.9.1 

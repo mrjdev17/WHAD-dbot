@@ -1,0 +1,250 @@
+{% extends "base/layout.html" %}
+
+{% block title %}Team Settings - WHAD Analytics{% endblock %}
+
+{% block stylesheets %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/dashboard.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/team-settings.css') }}">
+{% endblock %}
+
+{% block content %}
+<!-- User Top Navigation -->
+{% include 'components/user_nav.html' %}
+
+<div class="container">
+    <header class="dashboard-header text-center mb-2xl">
+        <!-- Sidebar toggle now handled by user_nav component -->
+        <h1 class="dashboard-title">
+            <span class="gradient-text">Team Settings</span>
+        </h1>
+        <p class="dashboard-subtitle">
+            Configure your Discord webhook for wallet analysis notifications
+        </p>
+    </header>
+
+    <section class="card">
+        <div class="card-header">
+            <h2 class="card-title">Discord Webhook Configuration</h2>
+            <p class="card-subtitle">
+                Set up notifications for wallet analysis results
+            </p>
+        </div>
+        
+        <div class="card-body">
+            <div class="form-group">
+                <label class="form-label" for="webhookUrl">Discord Webhook URL</label>
+                <div class="input-group">
+                    <input type="url" class="form-control" id="webhookUrl" 
+                           placeholder="https://discord.com/api/webhooks/..." required>
+                    <button type="button" class="btn btn-secondary" id="testWebhook">
+                        <i class="fas fa-vial"></i> Test
+                    </button>
+                </div>
+                <div class="form-help" id="webhookStatusText">No webhook configured</div>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn btn-primary" id="saveButton">
+                    <i class="fas fa-save"></i> Save Webhook
+                </button>
+                <button class="btn btn-danger" id="clearButton">
+                    <i class="fas fa-trash"></i> Clear Webhook
+                </button>
+            </div>
+
+            <div class="help-section">
+                <details>
+                    <summary>Need help finding your Discord Webhook URL?</summary>
+                    <ol>
+                        <li>Open your Discord server settings.</li>
+                        <li>Go to "Integrations" → "Webhooks".</li>
+                        <li>Create a new webhook or edit an existing one.</li>
+                        <li>Copy the webhook URL and paste it above.</li>
+                    </ol>
+                </details>
+            </div>
+        </div>
+    </section>
+</div>
+
+<style>
+.input-group {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.input-group .form-control {
+    flex: 1;
+}
+
+.form-actions {
+    display: flex;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.help-section {
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-color);
+}
+
+.help-section details {
+    color: var(--text-secondary);
+}
+
+.help-section summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.help-section ol {
+    margin-top: 10px;
+    padding-left: 20px;
+}
+
+.help-section li {
+    margin-bottom: 5px;
+}
+
+@media (max-width: 768px) {
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .input-group {
+        flex-direction: column;
+    }
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const webhookInput  = document.getElementById('webhookUrl');
+  const statusLabel   = document.getElementById('webhookStatusText');
+  const saveBtn       = document.getElementById('saveButton');
+  const clearBtn      = document.getElementById('clearButton');
+  const testBtn       = document.getElementById('testWebhook');
+
+  loadCurrentWebhook();
+
+  // ------ events ------
+  saveBtn.addEventListener('click',   saveWebhook);
+  clearBtn.addEventListener('click',  clearWebhook);
+  testBtn.addEventListener('click',   testWebhookUrl);
+
+  // ------ helpers ------
+  function updateStatus(text, color = 'rgba(255,255,255,0.7)') {
+    statusLabel.textContent = text;
+    statusLabel.style.color = color;
+  }
+
+  // ------ API calls ------
+  function loadCurrentWebhook() {
+    fetch('/team/webhook')
+      .then(r => r.json())
+      .then(data => {
+        if (data.success && data.webhook_url) {
+          webhookInput.value = data.webhook_url;
+          updateStatus('Webhook configured');
+        } else {
+          updateStatus('No webhook configured');
+        }
+      })
+      .catch(() => updateStatus('Error loading webhook', '#f87171'));
+  }
+
+  function saveWebhook() {
+    const url = webhookInput.value.trim();
+    if (!url) { updateStatus('Please enter a URL', '#f87171'); return; }
+
+    toggleBusy(saveBtn, true);
+    fetch('/team/webhook', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ webhook_url: url })
+    })
+    .then(r => r.json())
+    .then(res => {
+      if (res.success) {
+        updateStatus('Saved ✔', '#34d399');
+        pulse(saveBtn);
+      } else {
+        updateStatus(res.message || 'Save failed', '#f87171');
+      }
+    })
+    .catch(() => updateStatus('Save failed', '#f87171'))
+    .finally(() => toggleBusy(saveBtn, false));
+  }
+
+  function clearWebhook() {
+    if (!confirm('Remove existing webhook?')) return;
+    toggleBusy(clearBtn, true);
+    fetch('/team/webhook', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ webhook_url: '' })
+    })
+    .then(r => r.json())
+    .then(res => {
+      if (res.success) {
+        webhookInput.value = '';
+        updateStatus('Webhook cleared', '#fbbf24');
+      } else {
+        updateStatus(res.message || 'Failed to clear', '#f87171');
+      }
+    })
+    .catch(() => updateStatus('Error', '#f87171'))
+    .finally(() => toggleBusy(clearBtn, false));
+  }
+
+  function testWebhookUrl() {
+    const url = webhookInput.value.trim();
+    if (!url) { updateStatus('Enter a URL first', '#f87171'); return; }
+
+    toggleBusy(testBtn, true);
+    fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content: '🧪 Webhook test from WHAD', username: 'WHAD Analytics' })
+    })
+    .then(res => {
+      if (res.ok) {
+        updateStatus('Test sent ✔', '#34d399');
+        pulse(testBtn);
+      } else {
+        updateStatus('Test failed', '#f87171');
+      }
+    })
+    .catch(() => updateStatus('Test failed', '#f87171'))
+    .finally(() => toggleBusy(testBtn, false));
+  }
+
+  // ------ UI helpers ------
+  function toggleBusy(btn, busy) {
+    btn.disabled = busy;
+    btn.style.opacity = busy ? 0.6 : 1;
+  }
+
+  function pulse(btn) {
+    btn.classList.add('pulse-success');
+    setTimeout(() => btn.classList.remove('pulse-success'), 1000);
+  }
+
+  // Ensure sidebar toggle works on this page even if global handler not ready
+  document.querySelectorAll('.nav-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (typeof window.toggleSidebar === 'function') {
+        window.toggleSidebar();
+      } else if (typeof window.directToggleSidebar === 'function') {
+        window.directToggleSidebar();
+      }
+    });
+  });
+});
+</script>
+{% endblock %} 

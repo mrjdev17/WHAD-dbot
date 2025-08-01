@@ -1,0 +1,65 @@
+<!-- Simple Top Navigation - Just Sidebar Toggle -->
+<nav class="simple-nav">
+    <div class="nav-left">
+        <button class="nav-toggle" title="Toggle Sidebar" aria-label="Toggle sidebar navigation">
+            <i class="fas fa-bars"></i>
+        </button>
+    </div>
+</nav>
+
+<style>
+/* Simple navigation styling */
+.simple-nav {
+    display: flex;
+    align-items: center;
+    padding: var(--spacing-md) var(--spacing-lg);
+    background: var(--card-bg);
+    border-bottom: 1px solid var(--border-color);
+    position: sticky;
+    top: 0;
+    z-index: var(--z-sticky);
+}
+
+.nav-left {
+    display: flex;
+    align-items: center;
+}
+
+.nav-toggle {
+    background: none;
+    border: none;
+    color: var(--text-primary);
+    font-size: var(--font-size-lg);
+    cursor: pointer;
+    padding: var(--spacing-sm);
+    border-radius: var(--radius-md);
+    transition: all var(--transition-fast);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+}
+
+.nav-toggle:hover {
+    background: var(--secondary-bg);
+    color: var(--accent-color);
+}
+
+.nav-toggle:active {
+    transform: scale(0.95);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .simple-nav {
+        padding: var(--spacing-sm) var(--spacing-md);
+    }
+    
+    .nav-toggle {
+        width: 36px;
+        height: 36px;
+        font-size: var(--font-size-base);
+    }
+}
+</style> 

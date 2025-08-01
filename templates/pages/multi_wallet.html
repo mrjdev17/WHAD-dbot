@@ -1,0 +1,1535 @@
+{% extends "base/layout.html" %}
+
+{% block title %}Multi Wallet Analysis - WHAD Analytics{% endblock %}
+
+{% block stylesheets %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/dashboard.css') }}">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* History table styles copied from history.html for consistency */
+.history-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--secondary-bg);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-top: 20px;
+}
+
+.history-table th {
+    background: var(--primary-bg);
+    color: var(--text-secondary);
+    font-weight: 600;
+    padding: 15px;
+    text-align: left;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.history-table td {
+    padding: 20px 15px;
+    border-bottom: 1px solid var(--border-color);
+    vertical-align: middle;
+}
+
+.history-table tr:hover {
+    background: rgba(59, 130, 246, 0.05);
+}
+
+.wallet-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.wallet-address {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.scan-time {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.period-badge {
+    display: inline-block;
+    padding: 4px 8px;
+    background: var(--accent-color);
+    color: white;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.stat-value {
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.stat-positive {
+    color: var(--success-color);
+}
+
+.stat-negative {
+    color: var(--danger-color);
+}
+
+.stat-neutral {
+    color: var(--text-secondary);
+}
+
+.action-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.action-btn {
+    padding: 8px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: none;
+}
+
+.btn-analyze {
+    background: var(--accent-color);
+    color: white;
+    border: none;
+}
+
+.btn-analyze:hover {
+    background: #2563eb;
+    transform: translateY(-1px);
+}
+
+.btn-watchlist {
+    background: transparent;
+    color: var(--warning-color);
+    border: 1px solid var(--warning-color);
+}
+
+.btn-watchlist:hover {
+    background: var(--warning-color);
+    color: var(--primary-bg);
+}
+
+/* Error row styles for multi-wallet results */
+.history-table .error-row {
+    background: rgba(239, 68, 68, 0.05);
+    border-left: 3px solid var(--danger-color);
+}
+
+.history-table .error-row:hover {
+    background: rgba(239, 68, 68, 0.1);
+}
+
+.history-table .error-message {
+    color: var(--danger-color);
+    font-weight: var(--font-weight-medium);
+    font-style: italic;
+}
+
+/* Responsive design for smaller screens */
+@media (max-width: 1200px) {
+    .history-table {
+        font-size: 0.85rem;
+    }
+    
+    .history-table th,
+    .history-table td {
+        padding: 12px 8px;
+    }
+}
+
+@media (max-width: 768px) {
+    .history-table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+    
+    .history-table th,
+    .history-table td {
+        min-width: 120px;
+    }
+    
+    .wallet-address {
+        font-size: 0.75rem;
+    }
+}
+
+/* ==========================================
+   MODERN FORM DESIGN
+   ========================================== */
+
+/* Container */
+.modern-form-container {
+    max-width: 900px;
+    margin: 0 auto;
+    background: var(--card-bg);
+    border-radius: var(--radius-2xl);
+    padding: var(--spacing-3xl);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-xl);
+}
+
+/* Form Header */
+.form-header {
+    text-align: center;
+    margin-bottom: var(--spacing-3xl);
+    padding-bottom: var(--spacing-xl);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.form-title {
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--text-primary);
+    margin-bottom: var(--spacing-sm);
+}
+
+.form-description {
+    color: var(--text-muted);
+    font-size: var(--font-size-base);
+    margin: 0;
+}
+
+/* Input Section */
+.input-section {
+    margin-bottom: var(--spacing-2xl);
+}
+
+.input-group-horizontal {
+    display: flex;
+    gap: var(--spacing-xl);
+    align-items: flex-start;
+}
+
+.input-field-wrapper {
+    display: flex;
+    flex-direction: column;
+}
+
+.flex-1 { flex: 1; }
+.flex-2 { flex: 2; }
+
+.input-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 60px;
+    margin-top: 28px; /* Align with input fields */
+}
+
+.divider-text {
+    background: var(--accent-color);
+    color: white;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Modern Labels */
+.modern-label {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--text-primary);
+    margin-bottom: var(--spacing-sm);
+    display: block;
+}
+
+/* Modern Inputs */
+.modern-input {
+    width: 100%;
+    padding: var(--spacing-lg);
+    background: var(--secondary-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    color: var(--text-primary);
+    font-size: var(--font-size-base);
+    resize: vertical;
+    transition: all var(--transition-normal);
+}
+
+.modern-input:focus {
+    outline: none;
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.modern-input::placeholder {
+    color: var(--text-muted);
+}
+
+/* File Upload */
+.file-upload-wrapper {
+    position: relative;
+}
+
+.file-input {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+}
+
+.file-upload-display {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-xl);
+    background: var(--secondary-bg);
+    border: 2px dashed var(--border-color);
+    border-radius: var(--radius-lg);
+    cursor: pointer;
+    transition: all var(--transition-normal);
+    min-height: 100px;
+}
+
+.file-upload-display:hover {
+    border-color: var(--accent-color);
+    background: rgba(59, 130, 246, 0.05);
+}
+
+.file-upload-display i {
+    font-size: var(--font-size-xl);
+    color: var(--accent-color);
+    margin-bottom: var(--spacing-sm);
+}
+
+.file-text {
+    color: var(--text-secondary);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+}
+
+/* Settings Row */
+.settings-row {
+    display: flex;
+    gap: var(--spacing-2xl);
+    margin-bottom: var(--spacing-2xl);
+}
+
+.setting-group {
+    flex: 1;
+}
+
+/* Modern Select */
+.modern-select {
+    width: 100%;
+    padding: var(--spacing-lg);
+    background: var(--secondary-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    color: var(--text-primary);
+    font-size: var(--font-size-base);
+    cursor: pointer;
+    transition: all var(--transition-normal);
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 12px center;
+    background-repeat: no-repeat;
+    background-size: 16px;
+    padding-right: 40px;
+}
+
+.modern-select:focus {
+    outline: none;
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/* Mode Toggle */
+.mode-toggle {
+    display: flex;
+    gap: var(--spacing-md);
+}
+
+.mode-toggle input[type="radio"] {
+    display: none;
+}
+
+.mode-option {
+    flex: 1;
+    padding: var(--spacing-lg);
+    background: var(--secondary-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    cursor: pointer;
+    transition: all var(--transition-normal);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+}
+
+.mode-option:hover {
+    border-color: var(--accent-color);
+}
+
+.mode-toggle input[type="radio"]:checked + .mode-option {
+    background: rgba(59, 130, 246, 0.1);
+    border-color: var(--accent-color);
+}
+
+.mode-title {
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-primary);
+    font-size: var(--font-size-sm);
+}
+
+.mode-desc {
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+}
+
+/* Action Section */
+.action-section {
+    text-align: center;
+    padding-top: var(--spacing-xl);
+    border-top: 1px solid var(--border-color);
+}
+
+/* Analyze Button */
+.analyze-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    padding: var(--spacing-lg) var(--spacing-3xl);
+    background: var(--accent-gradient);
+    color: white;
+    border: none;
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+    transition: all var(--transition-normal);
+    overflow: hidden;
+    min-width: 200px;
+}
+
+.analyze-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(59, 130, 246, 0.3);
+}
+
+.analyze-btn:active {
+    transform: translateY(0);
+}
+
+.btn-shine {
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.6s;
+}
+
+.analyze-btn:hover .btn-shine {
+    left: 100%;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .modern-form-container {
+        padding: var(--spacing-xl);
+        margin: var(--spacing-lg);
+    }
+    
+    .input-group-horizontal {
+        flex-direction: column;
+        gap: var(--spacing-lg);
+    }
+    
+    .input-divider {
+        margin-top: 0;
+        margin-bottom: 0;
+    }
+    
+    .settings-row {
+        flex-direction: column;
+        gap: var(--spacing-xl);
+    }
+    
+    .mode-toggle {
+        flex-direction: column;
+    }
+    
+    .analyze-btn {
+        width: 100%;
+        padding: var(--spacing-lg) var(--spacing-xl);
+    }
+}
+
+@media (max-width: 480px) {
+    .form-title {
+        font-size: var(--font-size-xl);
+    }
+    
+    .modern-form-container {
+        padding: var(--spacing-lg);
+    }
+}
+
+/* Results Section Improvements */
+.results-section {
+    margin-top: var(--spacing-3xl);
+}
+
+.results-section .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-2xl);
+    padding: var(--spacing-2xl);
+    box-shadow: var(--shadow-lg);
+}
+
+.results-section .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-xl);
+    padding-bottom: var(--spacing-lg);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.results-section .card-title {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--text-primary);
+    margin: 0;
+}
+
+/* Summary Stats */
+.batch-summary-stats {
+    display: flex;
+    gap: var(--spacing-xl);
+    padding: var(--spacing-lg);
+    background: var(--secondary-bg);
+    border-radius: var(--radius-lg);
+    margin-bottom: var(--spacing-xl);
+    border: 1px solid var(--border-color);
+}
+
+.summary-stat {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    font-weight: var(--font-weight-semibold);
+}
+
+.summary-stat.success {
+    color: var(--success-color);
+}
+
+.summary-stat.error {
+    color: var(--danger-color);
+}
+
+/* Results Table Container */
+.results-table-container {
+    overflow-x: auto;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-color);
+}
+
+/* History Table Overrides for Results */
+.results-section .history-table {
+    margin-top: 0;
+    border-radius: 0;
+    border: none;
+}
+
+.results-section .history-table th {
+    background: var(--secondary-bg);
+    color: var(--text-primary);
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--font-size-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: var(--spacing-lg);
+    white-space: nowrap;
+}
+
+.results-section .history-table td {
+    padding: var(--spacing-lg);
+    vertical-align: middle;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.results-section .history-table tbody tr:hover {
+    background: rgba(59, 130, 246, 0.05);
+}
+
+/* Wallet Address Column */
+.wallet-info {
+    min-width: 140px;
+}
+
+.wallet-address {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: var(--font-size-sm);
+    color: var(--text-primary);
+    font-weight: var(--font-weight-medium);
+}
+
+.scan-time {
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+    margin-top: var(--spacing-xs);
+}
+
+/* Period Badge */
+.period-badge {
+    display: inline-block;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    background: var(--accent-color);
+    color: white;
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Stat Values */
+.stat-value {
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--font-size-sm);
+    white-space: nowrap;
+}
+
+/* Action Buttons */
+.action-buttons {
+    display: flex;
+    gap: var(--spacing-sm);
+    justify-content: center;
+}
+
+.action-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    cursor: pointer;
+    transition: all var(--transition-normal);
+    font-size: var(--font-size-sm);
+}
+
+.btn-analyze {
+    background: var(--accent-color);
+    color: white;
+}
+
+.btn-analyze:hover {
+    background: #2563eb;
+    transform: translateY(-1px);
+}
+
+.btn-watchlist {
+    background: transparent;
+    color: var(--warning-color);
+    border: 1px solid var(--warning-color);
+}
+
+.btn-watchlist:hover {
+    background: var(--warning-color);
+    color: var(--primary-bg);
+}
+
+/* Download Button */
+#downloadExcelBtn {
+    background: var(--success-color);
+    color: white;
+    border: none;
+    padding: var(--spacing-sm) var(--spacing-lg);
+    border-radius: var(--radius-lg);
+    font-weight: var(--font-weight-medium);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    transition: all var(--transition-normal);
+}
+
+#downloadExcelBtn:hover {
+    background: #059669;
+    transform: translateY(-1px);
+}
+
+/* Responsive Adjustments */
+@media (max-width: 1200px) {
+    .results-section .history-table th,
+    .results-section .history-table td {
+        padding: var(--spacing-md);
+    }
+    
+    .batch-summary-stats {
+        flex-wrap: wrap;
+        gap: var(--spacing-md);
+    }
+}
+
+@media (max-width: 768px) {
+    .results-section .card {
+        padding: var(--spacing-lg);
+    }
+    
+    .results-section .card-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--spacing-md);
+    }
+    
+    .batch-summary-stats {
+        flex-direction: column;
+        gap: var(--spacing-sm);
+    }
+    
+    .results-table-container {
+        margin: 0 -var(--spacing-lg);
+    }
+    
+    .action-buttons {
+        flex-direction: column;
+        gap: var(--spacing-xs);
+    }
+    
+    .action-btn {
+        width: 32px;
+        height: 32px;
+    }
+}
+
+/* Advanced Mode Results Styling */
+.advanced-results-container {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2xl);
+}
+
+.advanced-wallet-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-2xl);
+    padding: var(--spacing-2xl);
+    transition: all var(--transition-normal);
+    position: relative;
+}
+
+.advanced-wallet-card:hover {
+    border-color: var(--accent-color);
+    box-shadow: var(--shadow-glow);
+}
+
+.advanced-wallet-card.failed {
+    border-color: var(--danger-color);
+    background: rgba(239, 68, 68, 0.05);
+}
+
+/* Wallet Card Header */
+.wallet-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: var(--spacing-xl);
+    padding-bottom: var(--spacing-lg);
+    border-bottom: 1px solid var(--border-color);
+    gap: var(--spacing-lg);
+    min-height: 60px;
+}
+
+.wallet-identity {
+    flex: 1;
+    min-width: 0;
+}
+
+.wallet-address-full {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-sm);
+    flex-wrap: nowrap;
+}
+
+.address-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: var(--font-size-sm);
+    color: var(--text-primary);
+    font-weight: var(--font-weight-medium);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 320px;
+}
+
+.copy-address-btn {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    padding: 4px 6px;
+    border-radius: var(--radius-lg);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    font-size: var(--font-size-xs);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.copy-address-btn:hover {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+    background: rgba(59,130,246,0.08);
+}
+
+.wallet-address-full i {
+    color: var(--accent-color);
+    font-size: var(--font-size-lg);
+    flex-shrink: 0;
+}
+
+/* Trader Profile Badge */
+.trader-profile-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--radius-lg);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.trader-profile-badge.excellent {
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--success-color);
+    border: 1px solid var(--success-color);
+}
+
+.trader-profile-badge.good {
+    background: rgba(59, 130, 246, 0.1);
+    color: var(--accent-color);
+    border: 1px solid var(--accent-color);
+}
+
+.trader-profile-badge.average {
+    background: rgba(245, 158, 11, 0.1);
+    color: var(--warning-color);
+    border: 1px solid var(--warning-color);
+}
+
+.trader-profile-badge.poor {
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--danger-color);
+    border: 1px solid var(--danger-color);
+}
+
+.trader-profile-badge.failed {
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--danger-color);
+    border: 1px solid var(--danger-color);
+}
+
+.trader-profile-badge.neutral {
+    background: var(--secondary-bg);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+}
+
+/* Wallet Actions - BULLETPROOF BUTTON LAYOUT */
+.wallet-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    min-height: 40px;
+}
+
+.wallet-actions .action-btn {
+    /* Reset all conflicting properties */
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    
+    /* Spacing and sizing */
+    gap: 8px;
+    padding: 10px 16px;
+    min-width: auto;
+    width: auto;
+    height: auto;
+    
+    /* Typography */
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.2;
+    text-align: left;
+    text-decoration: none;
+    white-space: nowrap;
+    
+    /* Visual styling */
+    border: 2px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    cursor: pointer;
+    user-select: none;
+    
+    /* Smooth transitions */
+    transition: all 0.15s ease;
+}
+
+.wallet-actions .action-btn:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+}
+
+.wallet-actions .action-btn i {
+    /* Icon styling */
+    font-size: 14px;
+    line-height: 1;
+    flex-shrink: 0;
+    width: 14px;
+    text-align: center;
+    margin: 0;
+    padding: 0;
+}
+
+.wallet-actions .action-btn span {
+    /* Text styling */
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.2;
+    margin: 0;
+    padding: 0;
+    flex-shrink: 0;
+}
+
+/* Button Color Variants */
+.wallet-actions .action-btn.btn-analyze {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    color: white;
+}
+
+.wallet-actions .action-btn.btn-analyze:hover {
+    background: #2563eb;
+    border-color: #2563eb;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(59, 130, 246, 0.25);
+}
+
+.wallet-actions .action-btn.btn-watchlist {
+    background: transparent;
+    border-color: var(--warning-color);
+    color: var(--warning-color);
+}
+
+.wallet-actions .action-btn.btn-watchlist:hover {
+    background: var(--warning-color);
+    border-color: var(--warning-color);
+    color: white;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(245, 158, 11, 0.25);
+}
+
+.wallet-actions .action-btn.btn-expand {
+    background: var(--secondary-bg);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+.wallet-actions .action-btn.btn-expand:hover {
+    background: var(--primary-bg);
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+    transform: translateY(-1px);
+}
+
+.wallet-actions .action-btn.btn-expand.open i {
+    transform: rotate(180deg);
+}
+
+/* Metrics Grid */
+.wallet-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--spacing-lg);
+    margin-bottom: var(--spacing-xl);
+}
+
+.metric-item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    padding: var(--spacing-lg);
+    background: var(--secondary-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    transition: all var(--transition-normal);
+}
+
+.metric-item:hover {
+    border-color: var(--accent-color);
+}
+
+.metric-item.primary {
+    border-color: var(--accent-color);
+    background: rgba(59, 130, 246, 0.05);
+}
+
+.metric-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: var(--card-bg);
+    border-radius: var(--radius-lg);
+    color: var(--accent-color);
+    font-size: var(--font-size-lg);
+}
+
+.metric-content {
+    flex: 1;
+}
+
+.metric-label {
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: var(--spacing-xs);
+}
+
+.metric-value {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+}
+
+.metric-value.positive {
+    color: var(--success-color);
+}
+
+.metric-value.negative {
+    color: var(--danger-color);
+}
+
+.metric-value.neutral {
+    color: var(--text-primary);
+}
+
+/* TP Recommendations Section */
+.tp-recommendations-section {
+    margin-top: var(--spacing-xl);
+    padding-top: var(--spacing-xl);
+    border-top: 1px solid var(--border-color);
+}
+
+.tp-header {
+    margin-bottom: var(--spacing-lg);
+}
+
+.tp-header h4 {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+    color: var(--text-primary);
+    margin-bottom: var(--spacing-md);
+}
+
+.tp-header h4 i {
+    color: var(--accent-color);
+}
+
+.trader-insights {
+    display: flex;
+    gap: var(--spacing-xl);
+    flex-wrap: wrap;
+}
+
+.insight-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+}
+
+.insight-label {
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.insight-value {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-primary);
+}
+
+/* TP Strategies */
+.tp-strategies {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: var(--spacing-xl);
+}
+
+.tp-strategy {
+    background: var(--secondary-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-lg);
+}
+
+.tp-strategy.dynamic {
+    border-color: var(--accent-color);
+    background: rgba(59, 130, 246, 0.03);
+}
+
+.tp-strategy.conservative {
+    border-color: var(--success-color);
+    background: rgba(16, 185, 129, 0.03);
+}
+
+.strategy-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-md);
+    padding-bottom: var(--spacing-sm);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.strategy-header h5 {
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.moonbag-info {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    font-size: var(--font-size-xs);
+    color: var(--warning-color);
+    font-weight: var(--font-weight-medium);
+}
+
+.moonbag-info i {
+    color: var(--warning-color);
+}
+
+/* TP Grid */
+.tp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+    gap: var(--spacing-sm);
+}
+
+.tp-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--spacing-sm);
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    text-align: center;
+}
+
+.tp-item.dynamic {
+    border-color: var(--accent-color);
+}
+
+.tp-item.conservative {
+    border-color: var(--success-color);
+}
+
+.tp-number {
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: var(--spacing-xs);
+}
+
+.tp-price {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    color: var(--text-primary);
+    margin-bottom: var(--spacing-xs);
+}
+
+.tp-percentage {
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+}
+
+/* Wallet Details Section */
+.wallet-details-section {
+    margin-top: var(--spacing-xl);
+    padding-top: var(--spacing-xl);
+    border-top: 1px solid var(--border-color);
+    overflow: hidden;
+    max-height: 0;
+    transition: max-height 0.4s ease;
+}
+
+.wallet-details-section.open {
+    max-height: 2000px; /* large enough */
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--spacing-md);
+}
+
+.detail-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--spacing-sm) var(--spacing-md);
+    background: var(--secondary-bg);
+    border-radius: var(--radius-md);
+}
+
+.detail-label {
+    font-size: var(--font-size-sm);
+    color: var(--text-muted);
+    font-weight: var(--font-weight-medium);
+}
+
+.detail-value {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+}
+
+.detail-value.positive {
+    color: var(--success-color);
+}
+
+.detail-value.negative {
+    color: var(--danger-color);
+}
+
+.detail-value.neutral {
+    color: var(--text-primary);
+}
+
+/* Error Details for Failed Cards */
+.error-details {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    padding: var(--spacing-lg);
+    background: rgba(239, 68, 68, 0.05);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--danger-color);
+}
+
+.error-icon {
+    font-size: var(--font-size-xl);
+    color: var(--danger-color);
+}
+
+.error-message {
+    flex: 1;
+    color: var(--text-primary);
+}
+
+.error-message strong {
+    color: var(--danger-color);
+}
+
+/* Summary Stats Enhancement */
+.summary-stat.info {
+    color: var(--info-color);
+}
+
+/* Responsive Design for Advanced Mode */
+@media (max-width: 1024px) {
+    .wallet-metrics-grid {
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    }
+    
+    .tp-strategies {
+        grid-template-columns: 1fr;
+    }
+    
+    .wallet-actions {
+        gap: 8px;
+    }
+    
+    .wallet-actions .action-btn {
+        padding: 8px 12px;
+        font-size: 13px;
+        gap: 6px;
+    }
+    
+    .wallet-actions .action-btn i {
+        font-size: 13px;
+        width: 13px;
+    }
+    
+    .wallet-actions .action-btn span {
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 768px) {
+    .advanced-wallet-card {
+        padding: var(--spacing-lg);
+    }
+    
+    .wallet-card-header {
+        flex-direction: column;
+        gap: var(--spacing-lg);
+        align-items: stretch;
+        min-height: auto;
+    }
+    
+    .wallet-actions {
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        flex-wrap: wrap;
+    }
+    
+    .wallet-actions .action-btn {
+        flex: 1 1 auto;
+        min-width: 90px;
+        max-width: 130px;
+        justify-content: center;
+        padding: 10px 12px;
+        font-size: 12px;
+        gap: 6px;
+    }
+    
+    .wallet-actions .action-btn i {
+        font-size: 12px;
+        width: 12px;
+    }
+    
+    .wallet-actions .action-btn span {
+        font-size: 12px;
+    }
+    
+    .wallet-metrics-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .trader-insights {
+        flex-direction: column;
+        gap: var(--spacing-md);
+    }
+    
+    .details-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .address-text {
+        font-size: var(--font-size-xs);
+        word-break: break-all;
+        min-width: 150px;
+    }
+    
+    .tp-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .metric-item {
+        padding: var(--spacing-md);
+    }
+    
+    .metric-icon {
+        width: 32px;
+        height: 32px;
+        font-size: var(--font-size-base);
+    }
+    
+    .wallet-actions {
+        flex-direction: column;
+        gap: 8px;
+        width: 100%;
+    }
+    
+    .wallet-actions .action-btn {
+        flex: none;
+        width: 100%;
+        max-width: none;
+        min-width: auto;
+        justify-content: center;
+        padding: 12px 16px;
+        font-size: 14px;
+        gap: 8px;
+    }
+    
+    .wallet-actions .action-btn i {
+        font-size: 14px;
+        width: 14px;
+    }
+    
+    .wallet-actions .action-btn span {
+        font-size: 14px;
+        display: inline;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- User Top Navigation -->
+{% include 'components/user_nav.html' %}
+
+<div class="container">
+    <header class="dashboard-header text-center mb-2xl">
+        <h1 class="dashboard-title">
+            <span class="gradient-text">Multi-Wallet Analysis</span>
+        </h1>
+        <p class="dashboard-subtitle">Batch analyse up to 10 wallets (Advanced) or ~1 000 wallets (Simple)</p>
+    </header>
+
+    <section class="analysis-section">
+        <div class="modern-form-container">
+            <div class="form-header">
+                <h2 class="form-title">Multi-Wallet Analysis</h2>
+                <p class="form-description">Analyze multiple wallets simultaneously with advanced batch processing</p>
+            </div>
+
+            <form id="multi-wallet-form" class="modern-wallet-form">
+                <!-- Wallet Input Section -->
+                <div class="input-section">
+                    <div class="input-group-horizontal">
+                        <div class="input-field-wrapper flex-2">
+                            <label class="modern-label">Wallet Addresses</label>
+                            <textarea class="modern-input" id="wallet_list" rows="4" placeholder="Paste wallet addresses (one per line or comma-separated)"></textarea>
+                        </div>
+                        <div class="input-divider">
+                            <span class="divider-text">OR</span>
+                        </div>
+                        <div class="input-field-wrapper flex-1">
+                            <label class="modern-label">Upload File</label>
+                            <div class="file-upload-wrapper">
+                                <input type="file" class="file-input" id="wallet_file" accept=".txt">
+                                <div class="file-upload-display">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    <span class="file-text">Choose .txt file</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Row -->
+                <div class="settings-row">
+                    <div class="setting-group">
+                        <label class="modern-label">Time Period</label>
+                        <select class="modern-select" id="time_period" name="time_period" required>
+                            <option value="7D">Last 7 Days</option>
+                            <option value="14D">Last 14 Days</option>
+                            <option value="30D" selected>Last 30 Days</option>
+                        </select>
+                    </div>
+
+                    <div class="setting-group">
+                        <label class="modern-label">Analysis Mode</label>
+                        <div class="mode-toggle">
+                            <input type="radio" name="mode" value="simple" id="mode-simple" checked>
+                            <label for="mode-simple" class="mode-option">
+                                <span class="mode-title">Simple</span>
+                                <span class="mode-desc">Up to ~1000 wallets</span>
+                            </label>
+                            
+                            <input type="radio" name="mode" value="advanced" id="mode-advanced">
+                            <label for="mode-advanced" class="mode-option">
+                                <span class="mode-title">Advanced</span>
+                                <span class="mode-desc">≤10 wallets + Excel</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <div class="action-section">
+                    <button type="submit" class="analyze-btn" id="analyzeMultiBtn">
+                        <i class="fas fa-rocket"></i>
+                        <span>Analyze Wallets</span>
+                        <div class="btn-shine"></div>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="results-section mt-2xl" id="multi-results" style="display:none;">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Batch Results</h2>
+                <a id="downloadExcelBtn" class="btn btn-success" style="display:none;" href="#" download>
+                    <i class="fas fa-file-excel"></i> Download Excel
+                </a>
+            </div>
+            <div class="card-body">
+                <div id="batchSummary"></div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/multi_wallet.js') }}"></script>
+<script>
+// Force highlight Multi Wallet nav item on this page
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Multi-wallet page loaded, setting active nav');
+    
+    // Remove active class from all nav links
+    document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.remove('active');
+    });
+    
+    // Add active class to Multi Wallet link
+    const multiWalletLink = document.querySelector('a[href="/multi_wallet"]');
+    if (multiWalletLink) {
+        multiWalletLink.classList.add('active');
+        console.log('✅ Multi Wallet nav item highlighted');
+    } else {
+        console.error('❌ Multi Wallet nav link not found');
+    }
+});
+</script>
+{% endblock %} 

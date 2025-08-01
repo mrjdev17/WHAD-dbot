@@ -1,0 +1,212 @@
+{% extends "base/layout.html" %}
+
+{% block title %}Dashboard - WHAD Analytics{% endblock %}
+
+{% block stylesheets %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<!-- User Top Navigation -->
+{% include 'components/user_nav.html' %}
+
+<div class="container">
+    <header class="dashboard-header text-center mb-2xl">
+        <h1 class="dashboard-title">
+            <span class="gradient-text">WHAD Analytics</span>
+        </h1>
+        <p class="dashboard-subtitle">
+            Advanced Solana Wallet Intelligence Platform
+        </p>
+    </header>
+
+    <section class="quick-stats grid grid-auto-fit gap-xl mb-2xl">
+        <div class="metric-card">
+            <div class="metric-value">0</div>
+            <div class="metric-label">Total Scans</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-value">0%</div>
+            <div class="metric-label">Average Score</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-value">0</div>
+            <div class="metric-label">Watchlist Items</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-value">0%</div>
+            <div class="metric-label">Success Rate</div>
+        </div>
+    </section>
+
+    <section class="analysis-section">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Wallet Analysis</h2>
+                <p class="card-subtitle">
+                    Analyze Solana wallet performance and trading patterns
+                </p>
+            </div>
+            
+            <div class="card-body">
+                <form id="wallet-form" class="wallet-form">
+                    <div class="form-group">
+                        <label class="form-label" for="wallet_address">Wallet Address</label>
+                        <input type="text" class="form-control" id="wallet_address" name="wallet_address" 
+                               placeholder="Enter Solana wallet address" required>
+                        <span class="form-help">Enter a valid Solana wallet address (32-44 characters)</span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="time_period">Time Period</label>
+                        <select class="form-control form-select" id="time_period" name="time_period" required>
+                            <option value="7d">Last 7 Days</option>
+                            <option value="30d" selected>Last 30 Days</option>
+                            <option value="90d">Last 90 Days</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fas fa-search"></i>
+                        Analyze Wallet
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <section class="results-section mt-2xl" id="results-section" style="display: none;">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Analysis Results</h2>
+                <div class="card-actions">
+                    <div id="analysis-badges-placeholder" class="analysis-badges" style="display:none;"></div>
+                    <button class="btn btn-success" id="add-to-dbot-btn" style="display: none;">
+                        <i class="fas fa-robot"></i>
+                        Add to DBot
+                    </button>
+                    <button class="btn btn-warning" id="add-to-watchlist-btn" style="display: none;">
+                        <i class="fas fa-star"></i>
+                        Add to Watchlist
+                    </button>
+                </div>
+            </div>
+            
+            <div class="card-body">
+                <div id="results-content"></div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- DBot Strategy Selection Modal -->
+<div id="dbotStrategyModal" class="modal-overlay" style="display: none;">
+    <div class="modal modal-lg">
+        <div class="modal-header">
+            <h3 class="modal-title">
+                <i class="fas fa-robot"></i>
+                Add to DBot - Select Strategy
+            </h3>
+            <button class="modal-close" onclick="closeDBoxStrategyModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="wallet-summary">
+                <h4>Wallet Summary</h4>
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <span class="summary-label">Address:</span>
+                        <span class="summary-value" id="modal-wallet-address"></span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Score:</span>
+                        <span class="summary-value" id="modal-wallet-score"></span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Win Rate:</span>
+                        <span class="summary-value" id="modal-win-rate"></span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">ROI:</span>
+                        <span class="summary-value" id="modal-roi"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="group-selection">
+                <h4>Select Group</h4>
+                <div class="form-group">
+                    <select id="dbot-group-select" class="form-control">
+                        <option value="">Loading groups...</option>
+                    </select>
+                    <small class="form-text text-muted">Select a group to organize this copy trading task</small>
+                </div>
+            </div>
+
+            <div class="strategy-selection">
+                <h4>Select TP Strategy</h4>
+                <div class="strategy-options">
+                    <div class="strategy-option" data-strategy="conservative">
+                        <div class="strategy-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="strategy-content">
+                            <h5>Conservative TP</h5>
+                            <p>6-level segmented take profits based on wallet analysis. Lower risk, steady gains.</p>
+                            <ul>
+                                <li>Auto-calculated TP levels from wallet performance</li>
+                                <li>Risk-balanced position sizing</li>
+                                <li>Based on wallet's median performance metrics</li>
+                                <li>Safer exit strategy with gradual profit taking</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="strategy-option" data-strategy="aggressive">
+                        <div class="strategy-icon">
+                            <i class="fas fa-rocket"></i>
+                        </div>
+                        <div class="strategy-content">
+                            <h5>Aggressive TP</h5>
+                            <p>6-level segmented take profits optimized for maximum gains. Higher risk, higher rewards.</p>
+                            <ul>
+                                <li>Extended TP targets for bigger gains</li>
+                                <li>Optimized for peak performance metrics</li>
+                                <li>Based on wallet's best winning streaks</li>
+                                <li>Higher reward potential with calculated risk</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="strategy-option" data-strategy="no_tp">
+                        <div class="strategy-icon">
+                            <i class="fas fa-hand-paper"></i>
+                        </div>
+                        <div class="strategy-content">
+                            <h5>No TP/SL</h5>
+                            <p>Pure copy trading without automated take profits or stop losses. Manual management required.</p>
+                            <ul>
+                                <li>No automated exits or take profits</li>
+                                <li>Follow target wallet exactly as they trade</li>
+                                <li>Manual profit taking when you decide</li>
+                                <li>Full control over entry and exit timing</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeDBoxStrategyModal()">Cancel</button>
+            <button class="btn btn-primary" id="confirm-dbot-strategy" disabled>
+                <i class="fas fa-plus"></i>
+                Create DBot Task
+            </button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/dashboard.js') }}"></script>
+{% endblock %} 

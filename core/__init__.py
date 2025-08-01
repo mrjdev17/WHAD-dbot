@@ -1,0 +1,1 @@
+# Core package for WHAD - Wallet Holding Analysis and Discovery 

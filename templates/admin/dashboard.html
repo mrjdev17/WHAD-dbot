@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WHAD Admin - GOD Mode Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #1a1a1a;
+            --bg-tertiary: #2a2a2a;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --accent-primary: #ff6b35;
+            --accent-secondary: #4ecdc4;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --admin-glow: #ff0080;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+        }
+
+        .admin-header {
+            background: linear-gradient(135deg, #ff0080, #ff6b35);
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(255, 0, 128, 0.3);
+        }
+
+        .admin-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 2px 2px 4px rgba(0,0,0,0.5), 0 0 10px rgba(255,0,128,0.5); }
+            to { text-shadow: 2px 2px 4px rgba(0,0,0,0.5), 0 0 20px rgba(255,0,128,0.8); }
+        }
+
+        .stat-card {
+            background: var(--bg-tertiary);
+            border: 1px solid rgba(255, 107, 53, 0.3);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 107, 53, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .stat-card:hover::before {
+            left: 100%;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(255, 107, 53, 0.2);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--accent-primary);
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .admin-nav {
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .admin-nav .btn {
+            margin: 0.25rem;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .recent-activity {
+            background: var(--bg-tertiary);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .user-item {
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            border-left: 4px solid var(--accent-secondary);
+        }
+
+        .user-status {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+        }
+
+        .status-active { background-color: var(--success); }
+        .status-inactive { background-color: var(--danger); }
+        .status-admin { background-color: var(--admin-glow); }
+
+        .quick-actions {
+            background: var(--bg-tertiary);
+            border-radius: 15px;
+            padding: 1.5rem;
+        }
+
+        .action-btn {
+            width: 100%;
+            margin-bottom: 0.5rem;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .footer-admin {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+            border-top: 1px solid rgba(255, 107, 53, 0.2);
+            margin-top: 3rem;
+        }
+
+        /* Copy button styles for consistency */
+        .copy-btn {
+            transition: all 0.3s ease;
+            padding: 0.25rem 0.5rem;
+        }
+
+        .copy-btn:hover {
+            transform: scale(1.1);
+            background-color: var(--accent-secondary) !important;
+            border-color: var(--accent-secondary) !important;
+        }
+
+        .copy-btn.copy-success {
+            background-color: var(--success) !important;
+            border-color: var(--success) !important;
+            color: white !important;
+        }
+
+        .copy-btn.copy-success i {
+            animation: checkPulse 0.6s ease-out;
+        }
+
+        @keyframes checkPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="admin-title">
+                        <i class="fas fa-crown"></i> WHAD GOD MODE
+                    </h1>
+                    <p class="lead mb-0">Complete System Administration & User Management</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div class="btn-group">
+                        <a href="{{ url_for('index') }}" class="btn btn-outline-light">
+                            <i class="fas fa-home"></i> Main Site
+                        </a>
+                        <a href="{{ url_for('logout') }}" class="btn btn-outline-light">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Navigation -->
+        <div class="admin-nav">
+            <div class="row">
+                <div class="col-12">
+                    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-primary">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a>
+                    <a href="{{ url_for('admin_users') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-users"></i> Manage Users
+                    </a>
+                    <a href="{{ url_for('admin.admin_api_keys') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-key"></i> API Keys
+                    </a>
+                    <a href="{{ url_for('admin_scan_history') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-history"></i> Scan History
+                    </a>
+                    <button class="btn btn-outline-danger" onclick="clearCache()">
+                        <i class="fas fa-trash-alt"></i> Clear Cache
+                    </button>
+                    <button class="btn btn-outline-warning" onclick="cleanupFiles()">
+                        <i class="fas fa-broom"></i> Cleanup Files
+                    </button>
+                    <button class="btn btn-outline-success" onclick="memoryCleanup()">
+                        <i class="fas fa-memory"></i> Memory Cleanup
+                    </button>
+                    <button class="btn btn-outline-info" onclick="refreshStats()">
+                        <i class="fas fa-sync"></i> Refresh Stats
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Statistics -->
+        <div class="row">
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number">{{ stats.total_users }}</div>
+                    <div class="stat-label">Total Users</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number">{{ stats.active_users }}</div>
+                    <div class="stat-label">Active Users</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number">{{ stats.total_watchlist_entries }}</div>
+                    <div class="stat-label">Total Wallets</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number">{{ stats.admin_users }}</div>
+                    <div class="stat-label">Admin Users</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number">{{ stats.team_users }}</div>
+                    <div class="stat-label">Team Members</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number">{{ stats.inactive_users }}</div>
+                    <div class="stat-label">Inactive Users</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number">{{ stats.total_groups }}</div>
+                    <div class="stat-label">Total Groups</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number">{{ stats.total_proxies }}</div>
+                    <div class="stat-label">Total Proxies</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number" id="temp-files">-</div>
+                    <div class="stat-label">Temp Files</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scan History Statistics -->
+        <div class="row">
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number">{{ stats.total_scans }}</div>
+                    <div class="stat-label">Total Scans</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number">{{ stats.successful_scans }}</div>
+                    <div class="stat-label">Successful Scans</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number">{{ stats.unique_scanned_wallets }}</div>
+                    <div class="stat-label">Unique Wallets Scanned</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number">{{ stats.recent_scans }}</div>
+                    <div class="stat-label">Scans (7 days)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DBot Integration Statistics -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <h3 class="text-primary mb-3"><i class="fas fa-robot"></i> DBot Integration</h3>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number" id="dbot-users">0</div>
+                    <div class="stat-label">Users with DBot Access</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number" id="dbot-active-tasks">0</div>
+                    <div class="stat-label">Active DBot Tasks</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number" id="dbot-presets">0</div>
+                    <div class="stat-label">DBot Presets</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number" id="dbot-wallets">0</div>
+                    <div class="stat-label">Configured Wallets</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="row">
+            <div class="col-md-4">
+                <div class="recent-activity">
+                    <h4><i class="fas fa-user-plus"></i> Recent Users</h4>
+                    {% for user in recent_users %}
+                    <div class="user-item">
+                        <span class="user-status {% if user.is_admin %}status-admin{% elif user.is_active %}status-active{% else %}status-inactive{% endif %}"></span>
+                        <strong>{{ user.username }}</strong>
+                        {% if user.is_admin %}<span class="badge bg-danger ms-2">ADMIN</span>{% endif %}
+                        {% if not user.is_active %}<span class="badge bg-secondary ms-2">INACTIVE</span>{% endif %}
+                        <div class="small text-muted">
+                            Registered: {{ user.created_at.strftime('%Y-%m-%d %H:%M') }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="recent-activity">
+                    <h4><i class="fas fa-sign-in-alt"></i> Recent Logins</h4>
+                    {% for user in recent_logins %}
+                    <div class="user-item">
+                        <span class="user-status {% if user.is_admin %}status-admin{% elif user.is_active %}status-active{% else %}status-inactive{% endif %}"></span>
+                        <strong>{{ user.username }}</strong>
+                        {% if user.is_admin %}<span class="badge bg-danger ms-2">ADMIN</span>{% endif %}
+                        <div class="small text-muted">
+                            Last login: {{ user.last_login.strftime('%Y-%m-%d %H:%M') if user.last_login else 'Never' }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="recent-activity">
+                    <h4><i class="fas fa-tools"></i> System Health</h4>
+                    <div class="user-item">
+                        <span class="user-status status-active"></span>
+                        <strong>Server Status</strong>
+                        <span class="badge bg-success ms-2">ONLINE</span>
+                        <div class="small text-muted">
+                            Uptime: Active
+                        </div>
+                    </div>
+                    <div class="user-item">
+                        <span class="user-status status-admin"></span>
+                        <strong>Admin Panel</strong>
+                        <span class="badge bg-danger ms-2">GOD MODE</span>
+                        <div class="small text-muted">
+                            Full System Access
+                        </div>
+                    </div>
+                    <div class="user-item" style="border-left: 4px solid var(--success);">
+                        <span class="user-status status-active"></span>
+                        <strong>Cost Optimization</strong>
+                        <span class="badge bg-success ms-2">ACTIVE</span>
+                        <div class="small text-muted">
+                            Auto-cleanup enabled
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="row">
+            <div class="col-md-12">
+                <div class="quick-actions">
+                    <h4><i class="fas fa-bolt"></i> Quick Actions</h4>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <button class="action-btn btn btn-primary" onclick="location.href='{{ url_for('admin_users') }}'">
+                                <i class="fas fa-users-cog"></i> Manage All Users
+                            </button>
+                        </div>
+                        <div class="col-md-3">
+                            <button class="action-btn btn btn-info" onclick="location.href='{{ url_for('admin_scan_history') }}'">
+                                <i class="fas fa-history"></i> View Scan History
+                            </button>
+                        </div>
+                        <div class="col-md-3">
+                            <button class="action-btn btn btn-success" onclick="exportScanHistory()">
+                                <i class="fas fa-download"></i> Export Scan Data
+                            </button>
+                        </div>
+                        <div class="col-md-3">
+                            <button class="action-btn btn btn-warning" onclick="exportWatchlists()">
+                                <i class="fas fa-eye"></i> Export Watchlists
+                            </button>
+                        </div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-md-3">
+                            <button class="action-btn btn btn-secondary" onclick="viewTeamMembers()">
+                                <i class="fas fa-users"></i> View Team Members
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cost Analysis Section -->
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <div class="quick-actions">
+                    <h4><i class="fas fa-dollar-sign"></i> Cost Management & Server Optimization</h4>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="stat-card" style="background: linear-gradient(135deg, #28a745, #20c997);">
+                                <h6><i class="fas fa-server"></i> Storage Usage</h6>
+                                <div id="storageStats">
+                                    <div class="d-flex justify-content-between">
+                                        <span>Temp Files:</span>
+                                        <span id="tempFilesSize">Loading...</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <span>User Files:</span>
+                                        <span id="userFilesSize">Loading...</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <strong>Total Storage:</strong>
+                                        <strong id="totalStorage">Loading...</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="stat-card" style="background: linear-gradient(135deg, #007bff, #6610f2);">
+                                <h6><i class="fas fa-memory"></i> Memory Usage</h6>
+                                <div id="memoryStats">
+                                    <div class="d-flex justify-content-between">
+                                        <span>Cache Items:</span>
+                                        <span id="cacheItems">Loading...</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <span>Cache Memory:</span>
+                                        <span id="cacheMemory">Loading...</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <strong>Est. DB Size:</strong>
+                                        <strong id="dbSize">Loading...</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-md-12">
+                            <div class="alert alert-info" id="costRecommendations">
+                                <h6><i class="fas fa-lightbulb"></i> Cost-Saving Recommendations</h6>
+                                <div id="recommendationsList">Loading recommendations...</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <button class="action-btn btn btn-danger" onclick="clearCache()">
+                                <i class="fas fa-trash-alt"></i> Clear All Cache
+                            </button>
+                        </div>
+                        <div class="col-md-4">
+                            <button class="action-btn btn btn-warning" onclick="aggressiveCleanup()">
+                                <i class="fas fa-broom"></i> Aggressive Cleanup
+                            </button>
+                        </div>
+                        <div class="col-md-4">
+                            <button class="action-btn btn btn-info" onclick="loadCostAnalysis()">
+                                <i class="fas fa-chart-bar"></i> Refresh Analysis
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-admin">
+        <p><i class="fas fa-shield-alt"></i> WHAD Admin Panel - GOD Mode Active</p>
+        <p class="small">Logged in as: <strong>{{ current_user.username }}</strong> | Admin since: {{ current_user.created_at.strftime('%Y-%m-%d') }}</p>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Global utilities for copy functionality -->
+    <script src="{{ url_for('static', filename='js/utils.js') }}"></script>
+    <script>
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `alert alert-${type} position-fixed`;
+            toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            toast.innerHTML = `
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-triangle'} me-2"></i>
+                    ${message}
+                    <button type="button" class="btn-close ms-auto" onclick="this.parentElement.parentElement.remove()"></button>
+                </div>
+            `;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 5000);
+        }
+
+        function cleanupFiles() {
+            if (!confirm('This will delete all temporary Excel files older than 24 hours. Continue?')) return;
+            
+            fetch('/admin/cleanup_files', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showToast(data.message, 'success');
+                        refreshStats();
+                    } else {
+                        showToast(data.error, 'danger');
+                    }
+                })
+                .catch(error => {
+                    showToast('Failed to cleanup files', 'danger');
+                });
+        }
+
+        function clearCache() {
+            if (!confirm('⚠️ This will clear ALL cached data to free memory and reduce costs. Continue?')) return;
+            
+            showToast('Clearing cache...', 'info');
+            fetch('/admin/clear_cache', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showToast(`💾 ${data.message}`, 'success');
+                        loadCostAnalysis(); // Refresh the cost analysis
+                    } else {
+                        showToast(`❌ ${data.message || 'Failed to clear cache'}`, 'danger');
+                    }
+                })
+                .catch(error => {
+                    showToast('❌ Failed to clear cache', 'danger');
+                });
+        }
+
+        function memoryCleanup() {
+            if (!confirm('🚀 This will perform comprehensive memory cleanup (cache + files + garbage collection). Continue?')) return;
+            
+            showToast('Performing memory cleanup...', 'info');
+            fetch('/admin/memory_cleanup', { 
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ max_age_hours: 6 })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const results = data.results;
+                        showToast(`🎉 Memory cleanup complete! Cache: ${results.cache_cleared} items, Files: ${results.files_deleted} deleted`, 'success');
+                        loadCostAnalysis();
+                    } else {
+                        showToast('❌ Memory cleanup failed', 'danger');
+                    }
+                })
+                .catch(error => {
+                    showToast('❌ Memory cleanup failed', 'danger');
+                });
+        }
+
+        function aggressiveCleanup() {
+            if (!confirm('⚠️ AGGRESSIVE CLEANUP: This will delete files older than 2 hours and clear all cache. This is the most cost-effective option. Continue?')) return;
+            
+            showToast('Performing aggressive cleanup...', 'warning');
+            fetch('/admin/memory_cleanup', { 
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ max_age_hours: 2 })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const results = data.results;
+                        showToast(`🚀 Aggressive cleanup complete! Saved maximum server costs. Cache: ${results.cache_cleared}, Files: ${results.files_deleted}`, 'success');
+                        loadCostAnalysis();
+                    } else {
+                        showToast('❌ Aggressive cleanup failed', 'danger');
+                    }
+                })
+                .catch(error => {
+                    showToast('❌ Aggressive cleanup failed', 'danger');
+                });
+        }
+
+        function loadCostAnalysis() {
+            fetch('/admin/cost_analysis')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.storage) {
+                        // Update storage stats
+                        document.getElementById('tempFilesSize').textContent = `${data.storage.temp_files_mb} MB`;
+                        document.getElementById('userFilesSize').textContent = `${data.storage.user_files_mb} MB`;
+                        document.getElementById('totalStorage').textContent = `${data.storage.total_storage_mb} MB`;
+                        
+                        // Update memory stats
+                        document.getElementById('cacheItems').textContent = data.memory.cache_items;
+                        document.getElementById('cacheMemory').textContent = `${data.memory.cache_usage_mb} MB`;
+                        document.getElementById('dbSize').textContent = `${data.database.estimated_db_size_mb} MB`;
+                        
+                        // Update recommendations
+                        const recommendationsList = document.getElementById('recommendationsList');
+                        if (data.recommendations && data.recommendations.length > 0) {
+                            let html = '<ul class="mb-0">';
+                            data.recommendations.forEach(rec => {
+                                const icon = rec.savings === 'High' ? '🔴' : rec.savings === 'Medium' ? '🟡' : '🟢';
+                                html += `<li>${icon} <strong>${rec.savings} Savings:</strong> ${rec.message}</li>`;
+                            });
+                            html += '</ul>';
+                            recommendationsList.innerHTML = html;
+                            
+                            // Update alert color based on recommendations
+                            const alertDiv = document.getElementById('costRecommendations');
+                            if (data.recommendations.some(r => r.savings === 'High')) {
+                                alertDiv.className = 'alert alert-warning';
+                            } else if (data.recommendations.some(r => r.savings === 'Medium')) {
+                                alertDiv.className = 'alert alert-info';
+                            } else {
+                                alertDiv.className = 'alert alert-success';
+                                recommendationsList.innerHTML = '✅ All systems optimized! Server costs are minimal.';
+                            }
+                        } else {
+                            document.getElementById('costRecommendations').className = 'alert alert-success';
+                            recommendationsList.innerHTML = '✅ All systems optimized! Server costs are minimal.';
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error('Failed to load cost analysis:', error);
+                    showToast('Failed to load cost analysis', 'warning');
+                });
+        }
+
+        function refreshStats() {
+            fetch('/admin/system_stats')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('temp-files').textContent = data.stats.files.temp_excel_files;
+                        showToast('Statistics refreshed', 'success');
+                    } else {
+                        showToast('Failed to refresh statistics', 'danger');
+                    }
+                })
+                .catch(error => {
+                    showToast('Failed to refresh statistics', 'danger');
+                });
+            
+            // Also refresh DBot stats
+            loadDbotStats();
+        }
+        
+        function loadDbotStats() {
+            fetch('/admin/dbot/overview')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('dbot-users').textContent = data.total_dbot_users || 0;
+                    document.getElementById('dbot-active-tasks').textContent = data.active_tasks || 0;
+                    
+                    // Get preset count
+                    fetch('/api/dbot/presets')
+                        .then(response => response.json())
+                        .then(presetData => {
+                            document.getElementById('dbot-presets').textContent = presetData.presets ? presetData.presets.length : 0;
+                        })
+                        .catch(() => {
+                            document.getElementById('dbot-presets').textContent = '0';
+                        });
+                })
+                .catch(error => {
+                    console.error('Failed to load DBot stats:', error);
+                    document.getElementById('dbot-users').textContent = '0';
+                    document.getElementById('dbot-active-tasks').textContent = '0';
+                });
+        }
+
+        function exportScanHistory() {
+            window.open('/admin/export_scan_history?type=all', '_blank');
+            showToast('Exporting scan history...', 'info');
+        }
+
+        function exportWatchlists() {
+            window.open('/admin/export_watchlists', '_blank');
+            showToast('Exporting watchlists...', 'info');
+        }
+
+        function viewTeamMembers() {
+            showToast('Loading team members...', 'info');
+            fetch('/admin/team_members')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const members = data.team_members;
+                        let content = `
+                            <div class="modal fade" id="teamMembersModal" tabindex="-1">
+                                <div class="modal-dialog modal-lg">
+                                    <div class="modal-content bg-dark">
+                                        <div class="modal-header border-bottom border-secondary">
+                                            <h5 class="modal-title text-primary">
+                                                <i class="fas fa-users"></i> Team Members (${data.total_count})
+                                            </h5>
+                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                        `;
+                        
+                        if (members.length === 0) {
+                            content += '<p class="text-center text-muted">No team members found</p>';
+                        } else {
+                            members.forEach(member => {
+                                const webhookStatus = member.has_webhook ? 
+                                    '<span class="badge bg-success"><i class="fas fa-check"></i> Has Webhook</span>' : 
+                                    '<span class="badge bg-warning"><i class="fas fa-exclamation-triangle"></i> No Webhook</span>';
+                                    
+                                content += `
+                                    <div class="user-item mb-3 p-3 bg-secondary rounded">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <h6 class="mb-1 text-primary">${member.username}</h6>
+                                                <small class="text-muted">
+                                                    Joined: ${member.created_at} | Last Login: ${member.last_login}
+                                                </small>
+                                            </div>
+                                            <div>
+                                                ${webhookStatus}
+                                            </div>
+                                        </div>
+                                `;
+                                
+                                if (member.has_webhook && member.webhook_url) {
+                                    content += `
+                                        <div class="mt-2">
+                                            <small class="text-info">
+                                                <i class="fas fa-link"></i> Webhook: ${member.webhook_url}
+                                            </small>
+                                        </div>
+                                    `;
+                                }
+                                
+                                content += '</div>';
+                            });
+                        }
+                        
+                        content += `
+                                        </div>
+                                        <div class="modal-footer border-top border-secondary">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                            <a href="{{ url_for('admin_users') }}" class="btn btn-primary">Manage Users</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        
+                        // Remove existing modal if any
+                        const existingModal = document.getElementById('teamMembersModal');
+                        if (existingModal) {
+                            existingModal.remove();
+                        }
+                        
+                        // Add modal to body
+                        document.body.insertAdjacentHTML('beforeend', content);
+                        
+                        // Show modal
+                        const modal = new bootstrap.Modal(document.getElementById('teamMembersModal'));
+                        modal.show();
+                        
+                        showToast(`Found ${data.total_count} team members`, 'success');
+                    } else {
+                        showToast('Failed to load team members', 'danger');
+                    }
+                })
+                .catch(error => {
+                    showToast('Failed to load team members', 'danger');
+                });
+        }
+
+        // Auto-refresh stats every 30 seconds
+        setInterval(refreshStats, 30000);
+
+        // Load initial temp files count
+        refreshStats();
+
+        // Load initial cost analysis
+        loadCostAnalysis();
+        
+        // Auto-refresh cost analysis every 2 minutes
+        setInterval(loadCostAnalysis, 120000);
+    </script>
+</body>
+</html> 

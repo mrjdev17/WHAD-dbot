@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WHAD Admin - User Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #1a1a1a;
+            --bg-tertiary: #2a2a2a;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --accent-primary: #ff6b35;
+            --accent-secondary: #4ecdc4;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --admin-glow: #ff0080;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+        }
+
+        .admin-header {
+            background: linear-gradient(135deg, #ff0080, #ff6b35);
+            padding: 1.5rem 0;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(255, 0, 128, 0.3);
+        }
+
+        .admin-nav {
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .admin-nav .btn {
+            margin: 0.25rem;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .users-table {
+            background: var(--bg-tertiary);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .table-dark {
+            --bs-table-bg: var(--bg-tertiary);
+            --bs-table-border-color: rgba(255, 107, 53, 0.2);
+        }
+
+        .user-status {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+        }
+
+        .status-active { background-color: var(--success); }
+        .status-inactive { background-color: var(--danger); }
+        .status-admin { background-color: var(--admin-glow); }
+
+        .action-btn {
+            padding: 0.25rem 0.5rem;
+            margin: 0.1rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+
+        .user-stats {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .pagination {
+            --bs-pagination-bg: var(--bg-secondary);
+            --bs-pagination-border-color: rgba(255, 107, 53, 0.2);
+            --bs-pagination-color: var(--text-primary);
+            --bs-pagination-hover-bg: var(--accent-primary);
+            --bs-pagination-hover-border-color: var(--accent-primary);
+            --bs-pagination-active-bg: var(--accent-primary);
+            --bs-pagination-active-border-color: var(--accent-primary);
+        }
+
+        .search-box {
+            background: var(--bg-secondary);
+            border: 1px solid rgba(255, 107, 53, 0.3);
+            border-radius: 8px;
+            color: var(--text-primary);
+        }
+
+        .search-box:focus {
+            background: var(--bg-secondary);
+            border-color: var(--accent-primary);
+            color: var(--text-primary);
+            box-shadow: 0 0 0 0.2rem rgba(255, 107, 53, 0.25);
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h2><i class="fas fa-users-cog"></i> User Management</h2>
+                    <p class="mb-0">Manage all user accounts and permissions</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div class="btn-group">
+                        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-light">
+                            <i class="fas fa-tachometer-alt"></i> Dashboard
+                        </a>
+                        <a href="{{ url_for('index') }}" class="btn btn-outline-light">
+                            <i class="fas fa-home"></i> Main Site
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Navigation -->
+        <div class="admin-nav">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a>
+                    <a href="{{ url_for('admin_users') }}" class="btn btn-primary">
+                        <i class="fas fa-users"></i> Manage Users
+                    </a>
+                </div>
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <input type="text" class="form-control search-box" id="userSearch" placeholder="Search users...">
+                        <button class="btn btn-outline-primary" type="button" onclick="searchUsers()">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Users Table -->
+        <div class="users-table">
+            <div class="table-responsive">
+                <table class="table table-dark table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Status</th>
+                            <th>Statistics</th>
+                            <th>Last Login</th>
+                            <th style="min-width: 200px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users.items %}
+                        <tr id="user-{{ user.id }}">
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <span class="user-status {% if user.is_admin %}status-admin{% elif user.is_active %}status-active{% else %}status-inactive{% endif %}"></span>
+                                    <div>
+                                        <strong>{{ user.username }}</strong>
+                                        {% if user.is_admin %}<span class="badge bg-danger ms-2">ADMIN</span>{% endif %}
+                                        {% if not user.is_active %}<span class="badge bg-secondary ms-2">INACTIVE</span>{% endif %}
+                                        <div class="small text-muted">
+                                            ID: {{ user.id }} | Registered: {{ user.created_at.strftime('%Y-%m-%d') }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge {% if user.is_active %}bg-success{% else %}bg-danger{% endif %}">
+                                    {{ 'Active' if user.is_active else 'Inactive' }}
+                                </span>
+                                {% if user.is_admin %}
+                                <span class="badge bg-warning">Admin</span>
+                                {% endif %}
+                                {% if user.is_team %}
+                                <span class="badge bg-info">Team</span>
+                                {% endif %}
+                                {% if user.has_dbot_access %}
+                                <span class="badge bg-primary">DBot</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="user-stats">
+                                    {% set stats = user_stats[user.id] %}
+                                    <div><i class="fas fa-wallet"></i> {{ stats.total_wallets }} wallets</div>
+                                    <div><i class="fas fa-layer-group"></i> {{ stats.total_groups }} groups</div>
+                                    <div><i class="fas fa-server"></i> {{ stats.total_proxies }} proxies</div>
+                                    <div><i class="fas fa-calendar"></i> {{ stats.account_age_days }} days old</div>
+                                </div>
+                            </td>
+                            <td>
+                                {% if user.last_login %}
+                                    {{ user.last_login.strftime('%Y-%m-%d %H:%M') }}
+                                {% else %}
+                                    <span class="text-muted">Never</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group-vertical btn-group-sm">
+                                    <a href="{{ url_for('admin_user_detail', user_id=user.id) }}" class="action-btn btn btn-info">
+                                        <i class="fas fa-eye"></i> View
+                                    </a>
+                                    {% if user.username != 'whadgod' %}
+                                    <button class="action-btn btn {% if user.is_active %}btn-warning{% else %}btn-success{% endif %}" 
+                                            onclick="toggleUserStatus({{ user.id }})">
+                                        <i class="fas fa-{% if user.is_active %}pause{% else %}play{% endif %}"></i> 
+                                        {{ 'Deactivate' if user.is_active else 'Activate' }}
+                                    </button>
+                                    <button class="action-btn btn {% if user.is_admin %}btn-secondary{% else %}btn-warning{% endif %}" 
+                                            onclick="toggleAdminStatus({{ user.id }})">
+                                        <i class="fas fa-crown"></i> 
+                                        {{ 'Remove Admin' if user.is_admin else 'Make Admin' }}
+                                    </button>
+                                    <button class="action-btn btn {% if user.is_team %}btn-secondary{% else %}btn-info{% endif %}" 
+                                            onclick="toggleTeamStatus({{ user.id }})">
+                                        <i class="fas fa-users"></i> 
+                                        {{ 'Remove Team' if user.is_team else 'Make Team' }}
+                                    </button>
+                                    <button class="action-btn btn {% if user.has_dbot_access %}btn-secondary{% else %}btn-primary{% endif %}" 
+                                            onclick="toggleDbotAccess({{ user.id }})">
+                                        <i class="fas fa-robot"></i> 
+                                        {{ 'Remove DBot' if user.has_dbot_access else 'Grant DBot' }}
+                                    </button>
+                                    <button class="action-btn btn btn-danger" onclick="deleteUser({{ user.id }}, '{{ user.username }}')">
+                                        <i class="fas fa-trash"></i> Delete
+                                    </button>
+                                    {% else %}
+                                    <span class="badge bg-danger">Protected</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        {% if users.pages > 1 %}
+        <nav aria-label="User pagination" class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if users.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('admin_users', page=users.prev_num) }}">Previous</a>
+                </li>
+                {% endif %}
+                
+                {% for page_num in users.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num != users.page %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('admin_users', page=page_num) }}">{{ page_num }}</a>
+                        </li>
+                        {% else %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ page_num }}</span>
+                        </li>
+                        {% endif %}
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">...</span>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if users.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('admin_users', page=users.next_num) }}">Next</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+
+        <!-- Summary -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    Showing {{ users.items|length }} of {{ users.total }} users 
+                    (Page {{ users.page }} of {{ users.pages }})
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Global utilities for future copy functionality -->
+    <script src="{{ url_for('static', filename='js/utils.js') }}"></script>
+    <script>
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `alert alert-${type} position-fixed`;
+            toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            toast.innerHTML = `
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-triangle'} me-2"></i>
+                    ${message}
+                    <button type="button" class="btn-close ms-auto" onclick="this.parentElement.parentElement.remove()"></button>
+                </div>
+            `;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 5000);
+        }
+
+        function toggleUserStatus(userId) {
+            fetch(`/admin/user/${userId}/toggle_status`, { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showToast(data.message, 'success');
+                        location.reload();
+                    } else {
+                        showToast(data.error, 'danger');
+                    }
+                })
+                .catch(error => {
+                    showToast('Failed to toggle user status', 'danger');
+                });
+        }
+
+        function toggleAdminStatus(userId) {
+            if (!confirm('Are you sure you want to change admin privileges for this user?')) return;
+            
+            fetch(`/admin/user/${userId}/toggle_admin`, { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showToast(data.message, 'success');
+                        location.reload();
+                    } else {
+                        showToast(data.error, 'danger');
+                    }
+                })
+                .catch(error => {
+                    showToast('Failed to toggle admin status', 'danger');
+                });
+        }
+
+        function toggleTeamStatus(userId) {
+            if (!confirm('Are you sure you want to change team member privileges for this user?')) return;
+            
+            fetch(`/admin/user/${userId}/toggle_team`, { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showToast(data.message, 'success');
+                        location.reload();
+                    } else {
+                        showToast(data.error, 'danger');
+                    }
+                })
+                .catch(error => {
+                    showToast('Failed to toggle team status', 'danger');
+                });
+        }
+        
+        function toggleDbotAccess(userId) {
+            if (!confirm('Are you sure you want to change DBot access for this user?')) return;
+            
+            fetch(`/admin/users/${userId}/toggle_dbot_access`, { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showToast(data.message, 'success');
+                        location.reload();
+                    } else {
+                        showToast(data.error, 'danger');
+                    }
+                })
+                .catch(error => {
+                    showToast('Failed to toggle DBot access', 'danger');
+                });
+        }
+
+        function deleteUser(userId, username) {
+            if (!confirm(`Are you sure you want to DELETE user "${username}"? This action cannot be undone!`)) return;
+            if (!confirm(`This will permanently delete all data for user "${username}". Type "DELETE" to confirm:`)) return;
+            
+            fetch(`/admin/user/${userId}/delete`, { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showToast(data.message, 'success');
+                        document.getElementById(`user-${userId}`).remove();
+                    } else {
+                        showToast(data.error, 'danger');
+                    }
+                })
+                .catch(error => {
+                    showToast('Failed to delete user', 'danger');
+                });
+        }
+
+        function searchUsers() {
+            const searchTerm = document.getElementById('userSearch').value.toLowerCase();
+            const rows = document.querySelectorAll('tbody tr');
+            
+            rows.forEach(row => {
+                const username = row.querySelector('strong').textContent.toLowerCase();
+                if (username.includes(searchTerm)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        // Real-time search
+        document.getElementById('userSearch').addEventListener('input', searchUsers);
+    </script>
+</body>
+</html> 

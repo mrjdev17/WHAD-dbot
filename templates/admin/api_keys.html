@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WHAD Admin - API Key Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #1a1a1a;
+            --bg-tertiary: #2a2a2a;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --accent-primary: #ff6b35;
+            --accent-secondary: #4ecdc4;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --admin-glow: #ff0080;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+        }
+
+        .admin-header {
+            background: linear-gradient(135deg, #ff0080, #ff6b35);
+            padding: 1.5rem 0;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(255, 0, 128, 0.3);
+        }
+
+        .admin-nav {
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .admin-nav .btn {
+            margin: 0.25rem;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .stat-card {
+            background: var(--bg-tertiary);
+            border: 1px solid rgba(255, 107, 53, 0.3);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 107, 53, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .stat-card:hover::before {
+            left: 100%;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(255, 107, 53, 0.2);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--accent-primary);
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .keys-table {
+            background: var(--bg-tertiary);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .table-dark {
+            --bs-table-bg: var(--bg-tertiary);
+            --bs-table-border-color: rgba(255, 107, 53, 0.2);
+        }
+
+        .table th {
+            background-color: var(--bg-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            border-bottom: 2px solid rgba(255, 107, 53, 0.3);
+            padding: 1rem;
+        }
+
+        .table td {
+            padding: 1rem;
+            vertical-align: middle;
+            border-color: rgba(255, 107, 53, 0.1);
+        }
+
+        .key-display {
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            background-color: var(--bg-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 107, 53, 0.2);
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-primary);
+            border-color: var(--accent-primary);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--admin-glow);
+            border-color: var(--admin-glow);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 0, 128, 0.4);
+        }
+
+        .btn-outline-primary {
+            color: var(--accent-primary);
+            border-color: var(--accent-primary);
+        }
+
+        .btn-outline-primary:hover {
+            background-color: var(--accent-primary);
+            border-color: var(--accent-primary);
+        }
+
+        .badge {
+            padding: 0.4rem 0.8rem;
+            font-weight: 500;
+            font-size: 0.85rem;
+            border-radius: 6px;
+        }
+
+        .btn-action {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.85rem;
+            border-radius: 6px;
+            margin: 0 0.1rem;
+        }
+
+        .modal-content {
+            background-color: var(--bg-tertiary);
+            border: 1px solid rgba(255, 107, 53, 0.3);
+        }
+
+        .modal-header {
+            background-color: var(--bg-secondary);
+            border-bottom: 1px solid rgba(255, 107, 53, 0.2);
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        .form-label {
+            color: var(--text-primary);
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control, .form-select {
+            background-color: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            background-color: var(--bg-secondary);
+            border-color: var(--accent-primary);
+            color: var(--text-primary);
+            box-shadow: 0 0 0 0.2rem rgba(255, 107, 53, 0.25);
+        }
+
+        .generated-key-display {
+            background-color: var(--bg-primary);
+            border: 2px solid var(--success);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            text-align: center;
+            position: relative;
+        }
+
+        .generated-key {
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            color: var(--success);
+            letter-spacing: 0.05em;
+            margin: 1rem 0;
+            word-break: break-all;
+        }
+
+        .copy-btn {
+            transition: all 0.3s ease;
+            padding: 0.25rem 0.5rem;
+        }
+
+        .copy-btn:hover {
+            transform: scale(1.1);
+            background-color: var(--accent-secondary) !important;
+            border-color: var(--accent-secondary) !important;
+        }
+
+        .copy-btn.copy-success {
+            background-color: var(--success) !important;
+            border-color: var(--success) !important;
+            color: white !important;
+        }
+
+        .copy-btn.copy-success i {
+            animation: checkPulse 0.6s ease-out;
+        }
+
+        @keyframes checkPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .copy-toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: var(--success);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            z-index: 9999;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .footer-admin {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+            border-top: 1px solid rgba(255, 107, 53, 0.2);
+            margin-top: 3rem;
+        }
+
+        @media (max-width: 768px) {
+            .stat-card {
+                margin-bottom: 1rem;
+            }
+            
+            .keys-table {
+                overflow-x: auto;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .generated-key {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Admin Header -->
+    <div class="admin-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h2><i class="fas fa-key"></i> API Key Management</h2>
+                    <p class="mb-0">Manage WHAD API keys for user registration</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div class="btn-group">
+                        <a href="{{ url_for('admin.admin_dashboard') }}" class="btn btn-outline-light">
+                            <i class="fas fa-tachometer-alt"></i> Dashboard
+                        </a>
+                        <a href="{{ url_for('index') }}" class="btn btn-outline-light">
+                            <i class="fas fa-home"></i> Main Site
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Admin Navigation -->
+        <div class="admin-nav">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <a href="{{ url_for('admin.admin_dashboard') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a>
+                    <a href="{{ url_for('admin.admin_users') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-users"></i> Users
+                    </a>
+                    <a href="{{ url_for('admin.admin_api_keys') }}" class="btn btn-primary">
+                        <i class="fas fa-key"></i> API Keys
+                    </a>
+                </div>
+                <div class="col-md-4 text-end">
+                    <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#generateKeyModal">
+                        <i class="fas fa-plus-circle"></i> Generate New API Key
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="row">
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number">{{ stats.total }}</div>
+                    <div class="stat-label">Total Keys</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number" style="color: var(--success);">{{ stats.available }}</div>
+                    <div class="stat-label">Available</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number" style="color: var(--warning);">{{ stats.used }}</div>
+                    <div class="stat-label">Used</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number" style="color: var(--danger);">{{ stats.revoked }}</div>
+                    <div class="stat-label">Revoked</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- API Keys Table -->
+        <div class="keys-table">
+            <div class="table-responsive">
+                <table class="table table-dark table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>API Key</th>
+                            <th>Status</th>
+                            <th>Created By</th>
+                            <th>Created At</th>
+                            <th>Used By</th>
+                            <th>Used At</th>
+                            <th style="min-width: 200px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for key in api_keys %}
+                        <tr data-key-id="{{ key.id }}">
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <span class="key-display">{{ key.key[:8] }}...</span>
+                                    <button class="btn btn-sm btn-outline-secondary copy-btn ms-2" onclick="copyToClipboard('{{ key.key }}', this)" title="Copy full key">
+                                        <i class="fas fa-copy"></i>
+                                    </button>
+                                </div>
+                                {% if key.description %}
+                                <small class="text-muted d-block mt-1">{{ key.description }}</small>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if key.is_used %}
+                                    <span class="badge bg-warning">Used</span>
+                                {% elif not key.is_active %}
+                                    <span class="badge bg-danger">Revoked</span>
+                                {% else %}
+                                    <span class="badge bg-success">Available</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ key.created_by }}</td>
+                            <td>
+                                <small>{{ key.created_at[:10] if key.created_at else '-' }}</small>
+                            </td>
+                            <td class="used-by-cell">
+                                {% if key.used_by %}
+                                    <a href="{{ url_for('admin.admin_user_detail', user_id=key.used_by_id) }}" class="text-decoration-none text-info">
+                                        <i class="fas fa-user"></i> {{ key.used_by }}
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <small>{{ key.used_at[:10] if key.used_at else '-' }}</small>
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    {% if key.is_active %}
+                                        <button class="btn btn-sm btn-warning btn-action" onclick="revokeKey({{ key.id }})" 
+                                                title="{% if key.is_used %}Revoke key & deactivate user{% else %}Revoke key{% endif %}">
+                                            <i class="fas fa-ban"></i> Revoke
+                                        </button>
+                                    {% else %}
+                                        <button class="btn btn-sm btn-success btn-action" onclick="activateKey({{ key.id }})" 
+                                                title="{% if key.is_used %}Activate key & reactivate user{% else %}Activate key{% endif %}">
+                                            <i class="fas fa-check"></i> Activate
+                                        </button>
+                                    {% endif %}
+                                    <button class="btn btn-sm btn-danger btn-action" onclick="deleteKey({{ key.id }})" 
+                                            title="{% if key.is_used %}Delete user & all data{% else %}Delete key{% endif %}">
+                                        <i class="fas fa-trash"></i> Delete
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-admin">
+        <p><i class="fas fa-shield-alt"></i> WHAD Admin Panel - API Key Management</p>
+        <p class="small">Logged in as: <strong>{{ current_user.username }}</strong></p>
+    </div>
+
+    <!-- Generate Key Modal -->
+    <div class="modal fade" id="generateKeyModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-key"></i> Generate New API Key
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="generateKeyForm">
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Description</label>
+                            <input type="text" class="form-control" id="description" 
+                                   placeholder="e.g., For John Doe" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="notes" class="form-label">Notes (Optional)</label>
+                            <textarea class="form-control" id="notes" rows="3" 
+                                      placeholder="Any additional information..."></textarea>
+                        </div>
+                    </form>
+                    <div id="generatedKeyDiv" style="display: none;">
+                        <div class="alert alert-success">
+                            <h6 class="mb-0">
+                                <i class="fas fa-check-circle"></i> API Key Generated Successfully!
+                            </h6>
+                        </div>
+                        <div class="generated-key-display">
+                            <div class="mb-2">
+                                <small class="text-muted">Your new API key:</small>
+                            </div>
+                            <div class="generated-key" id="generatedKey"></div>
+                            <button class="btn btn-success btn-lg mt-3" onclick="copyGeneratedKey()">
+                                <i class="fas fa-copy"></i> Copy to Clipboard
+                            </button>
+                        </div>
+                        <div class="alert alert-warning mt-3">
+                            <i class="fas fa-exclamation-triangle"></i> 
+                            <strong>Important:</strong> Save this key immediately! It will not be shown again.
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" id="generateBtn" onclick="generateKey()">
+                        <i class="fas fa-plus-circle"></i> Generate Key
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = 'copy-toast';
+            toast.innerHTML = `<i class="fas fa-check-circle me-2"></i> ${message}`;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideIn 0.3s ease-out reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 2000);
+        }
+
+        function copyToClipboard(text, button) {
+            navigator.clipboard.writeText(text).then(() => {
+                // Add success class
+                button.classList.add('copy-success');
+                
+                // Change icon
+                const icon = button.querySelector('i');
+                const originalClass = icon.className;
+                icon.className = 'fas fa-check';
+                
+                // Show toast
+                showToast('API key copied to clipboard!');
+                
+                // Reset after 2 seconds
+                setTimeout(() => {
+                    button.classList.remove('copy-success');
+                    icon.className = originalClass;
+                }, 2000);
+            }).catch(err => {
+                alert('Failed to copy: ' + err);
+            });
+        }
+
+        function copyGeneratedKey() {
+            const keyText = document.getElementById('generatedKey').textContent;
+            navigator.clipboard.writeText(keyText).then(() => {
+                showToast('API key copied to clipboard!');
+            }).catch(err => {
+                alert('Failed to copy: ' + err);
+            });
+        }
+
+        async function generateKey() {
+            const description = document.getElementById('description').value;
+            const notes = document.getElementById('notes').value;
+
+            if (!description.trim()) {
+                alert('Please enter a description for the API key');
+                return;
+            }
+
+            document.getElementById('generateBtn').disabled = true;
+            document.getElementById('generateBtn').innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Generating...';
+
+            try {
+                const response = await fetch('/admin/api_keys/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ description, notes })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('generatedKey').textContent = data.key;
+                    document.getElementById('generateKeyForm').style.display = 'none';
+                    document.getElementById('generatedKeyDiv').style.display = 'block';
+                    document.getElementById('generateBtn').style.display = 'none';
+                } else {
+                    alert('Error: ' + data.error);
+                    document.getElementById('generateBtn').disabled = false;
+                    document.getElementById('generateBtn').innerHTML = '<i class="fas fa-plus-circle"></i> Generate Key';
+                }
+            } catch (error) {
+                alert('Failed to generate API key: ' + error);
+                document.getElementById('generateBtn').disabled = false;
+                document.getElementById('generateBtn').innerHTML = '<i class="fas fa-plus-circle"></i> Generate Key';
+            }
+        }
+
+        async function revokeKey(keyId) {
+            // Find if this key has an associated user
+            const keyRow = document.querySelector(`tr[data-key-id="${keyId}"]`);
+            const hasUser = keyRow && keyRow.querySelector('.used-by-cell').textContent.trim() !== '-';
+            
+            const message = hasUser 
+                ? 'WARNING: This will revoke the API key AND deactivate the associated user account. The user will no longer be able to login.\n\nAre you sure you want to proceed?'
+                : 'Are you sure you want to revoke this API key?';
+                
+            if (!confirm(message)) return;
+
+            try {
+                const response = await fetch(`/admin/api_keys/${keyId}/revoke`, {
+                    method: 'POST',
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    showToast(data.message || 'API key revoked successfully!');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                alert('Failed to revoke API key: ' + error);
+            }
+        }
+
+        async function activateKey(keyId) {
+            // Find if this key has an associated user
+            const keyRow = document.querySelector(`tr[data-key-id="${keyId}"]`);
+            const hasUser = keyRow && keyRow.querySelector('.used-by-cell').textContent.trim() !== '-';
+            
+            const message = hasUser 
+                ? 'This will activate the API key AND reactivate the associated user account. The user will be able to login again.\n\nAre you sure you want to proceed?'
+                : 'Are you sure you want to activate this API key?';
+                
+            if (!confirm(message)) return;
+
+            try {
+                const response = await fetch(`/admin/api_keys/${keyId}/activate`, {
+                    method: 'POST',
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    showToast(data.message || 'API key activated successfully!');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                alert('Failed to activate API key: ' + error);
+            }
+        }
+
+        async function deleteKey(keyId) {
+            // Find if this key has an associated user
+            const keyRow = document.querySelector(`tr[data-key-id="${keyId}"]`);
+            const usedByCell = keyRow ? keyRow.querySelector('.used-by-cell') : null;
+            const hasUser = usedByCell && usedByCell.textContent.trim() !== '-';
+            
+            // Extract username - handle the link case
+            let username = null;
+            if (hasUser) {
+                const userLink = usedByCell.querySelector('a');
+                if (userLink) {
+                    // Get text content and remove the icon part
+                    username = userLink.textContent.trim().replace(/^\s*/, '');
+                } else {
+                    username = usedByCell.textContent.trim();
+                }
+            }
+            
+            if (hasUser) {
+                const firstConfirm = confirm(
+                    `⚠️ CRITICAL WARNING ⚠️\n\n` +
+                    `This will PERMANENTLY DELETE user "${username}" and ALL their data including:\n` +
+                    `• User account\n` +
+                    `• All wallet scan history\n` +
+                    `• All DBot presets and tasks\n` +
+                    `• All generated Excel reports\n` +
+                    `• API key access\n\n` +
+                    `This action CANNOT be undone!\n\n` +
+                    `Are you sure you want to proceed?`
+                );
+                
+                if (!firstConfirm) return;
+                
+                // Second confirmation for safety
+                const secondConfirm = confirm(
+                    `FINAL CONFIRMATION\n\n` +
+                    `Type "DELETE" to confirm deletion of user "${username}" and all their data.\n\n` +
+                    `Click OK to proceed or Cancel to abort.`
+                );
+                
+                if (!secondConfirm) return;
+            } else {
+                if (!confirm('Are you sure you want to delete this unused API key? This action cannot be undone.')) return;
+            }
+
+            try {
+                const response = await fetch(`/admin/api_keys/${keyId}/delete`, {
+                    method: 'DELETE',
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    let message = data.message || 'API key deleted successfully!';
+                    
+                    // Show detailed deletion info if available
+                    if (data.deleted_data) {
+                        const dd = data.deleted_data;
+                        message += '\n\nDeleted:';
+                        if (dd.scan_history_count > 0) message += `\n• ${dd.scan_history_count} scan records`;
+                        if (dd.dbot_presets_count > 0) message += `\n• ${dd.dbot_presets_count} DBot presets`;
+                        if (dd.dbot_tasks_count > 0) message += `\n• ${dd.dbot_tasks_count} DBot tasks`;
+                        if (dd.excel_files_count > 0) message += `\n• ${dd.excel_files_count} Excel files`;
+                    }
+                    
+                    showToast(message);
+                    setTimeout(() => location.reload(), 2000);
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                alert('Failed to delete API key: ' + error);
+            }
+        }
+
+        // Reset modal when closed
+        document.getElementById('generateKeyModal').addEventListener('hidden.bs.modal', function () {
+            document.getElementById('generateKeyForm').style.display = 'block';
+            document.getElementById('generatedKeyDiv').style.display = 'none';
+            document.getElementById('generateBtn').style.display = 'inline-block';
+            document.getElementById('generateBtn').disabled = false;
+            document.getElementById('generateBtn').innerHTML = '<i class="fas fa-plus-circle"></i> Generate Key';
+            document.getElementById('description').value = '';
+            document.getElementById('notes').value = '';
+        });
+    </script>
+</body>
+</html>

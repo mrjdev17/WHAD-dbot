@@ -1,0 +1,173 @@
+<!-- Minimal Top Navigation -->
+<nav class="minimal-nav">
+    <button class="nav-toggle" onclick="toggleSidebar()" title="Toggle Sidebar" aria-label="Toggle sidebar navigation" id="main-nav-toggle">
+        <i class="fas fa-bars"></i>
+    </button>
+</nav>
+
+<script>
+// Immediate inline script to ensure toggle button works
+(function() {
+    'use strict';
+    
+    // Ensure toggleSidebar is available immediately
+    if (typeof window.toggleSidebar === 'undefined') {
+        window.toggleSidebar = function() {
+            console.log('[User Nav] toggleSidebar called (inline fallback)');
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('main-content');
+            const overlay = document.getElementById('sidebar-overlay');
+            const isMobile = window.innerWidth <= 767;
+            
+            if (!sidebar) {
+                console.error('[User Nav] Sidebar not found!');
+                return;
+            }
+            
+            if (isMobile) {
+                if (sidebar.classList.contains('active')) {
+                    sidebar.classList.remove('active');
+                    if (overlay) overlay.classList.remove('active');
+                    document.body.style.overflow = '';
+                } else {
+                    sidebar.classList.add('active');
+                    if (overlay) overlay.classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                }
+            } else {
+                if (sidebar.classList.contains('collapsed')) {
+                    sidebar.classList.remove('collapsed');
+                    if (mainContent) mainContent.classList.remove('sidebar-collapsed');
+                    localStorage.setItem('sidebarCollapsed', 'false');
+                } else {
+                    sidebar.classList.add('collapsed');
+                    if (mainContent) mainContent.classList.add('sidebar-collapsed');
+                    localStorage.setItem('sidebarCollapsed', 'true');
+                }
+            }
+        };
+    }
+    
+    // Also ensure the button works with addEventListener as backup
+    document.addEventListener('DOMContentLoaded', function() {
+        const navToggle = document.getElementById('main-nav-toggle');
+        if (navToggle && !navToggle.dataset.listenerAdded) {
+            navToggle.addEventListener('click', function(e) {
+                e.preventDefault();
+                window.toggleSidebar();
+            });
+            navToggle.dataset.listenerAdded = 'true';
+        }
+    });
+})();
+</script>
+
+<style>
+/* Minimal navigation styling */
+.minimal-nav {
+    display: flex;
+    align-items: center;
+    padding: var(--spacing-md) var(--spacing-lg);
+    background: var(--card-bg);
+    border-bottom: 1px solid var(--border-color);
+    position: sticky;
+    top: 0;
+    z-index: var(--z-sticky);
+}
+
+.nav-toggle {
+    background: none;
+    border: none;
+    color: var(--text-primary);
+    font-size: var(--font-size-lg);
+    cursor: pointer;
+    padding: var(--spacing-sm);
+    border-radius: var(--radius-md);
+    transition: all var(--transition-fast);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+}
+
+.nav-toggle:hover {
+    background: var(--secondary-bg);
+    color: var(--accent-color);
+}
+
+.nav-toggle:active {
+    transform: scale(0.95);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .minimal-nav {
+        padding: var(--spacing-sm) var(--spacing-md);
+    }
+    
+    .nav-toggle {
+        width: 36px;
+        height: 36px;
+        font-size: var(--font-size-base);
+    }
+}
+</style>
+
+<script>
+// Immediate inline fallback for DBot settings and other problematic pages
+(function() {
+    // Ensure toggleSidebar is available immediately
+    if (typeof window.toggleSidebar === 'undefined') {
+        window.toggleSidebar = function() {
+            console.log('[Inline Fix] toggleSidebar called');
+            
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('main-content');
+            const overlay = document.getElementById('sidebar-overlay');
+            const isMobile = window.innerWidth <= 767;
+            
+            if (!sidebar) {
+                console.error('[Inline Fix] Sidebar not found, retrying in 100ms');
+                setTimeout(function() {
+                    const sidebar2 = document.getElementById('sidebar');
+                    if (sidebar2) {
+                        window.toggleSidebar();
+                    }
+                }, 100);
+                return;
+            }
+            
+            if (isMobile) {
+                if (sidebar.classList.contains('active')) {
+                    sidebar.classList.remove('active');
+                    if (overlay) overlay.classList.remove('active');
+                } else {
+                    sidebar.classList.add('active');
+                    if (overlay) overlay.classList.add('active');
+                }
+            } else {
+                if (sidebar.classList.contains('collapsed')) {
+                    sidebar.classList.remove('collapsed');
+                    if (mainContent) mainContent.classList.remove('sidebar-collapsed');
+                } else {
+                    sidebar.classList.add('collapsed');
+                    if (mainContent) mainContent.classList.add('sidebar-collapsed');
+                }
+            }
+        };
+    }
+    
+    // Also add a backup event listener
+    document.addEventListener('DOMContentLoaded', function() {
+        const button = document.querySelector('.nav-toggle');
+        if (button && !button.dataset.inlineFixBound) {
+            button.addEventListener('click', function(e) {
+                console.log('[Inline Fix] Backup listener triggered');
+                window.toggleSidebar();
+            });
+            button.dataset.inlineFixBound = 'true';
+        }
+    });
+})();
+</script> 

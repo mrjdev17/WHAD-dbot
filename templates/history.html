@@ -1,0 +1,623 @@
+{% extends "base/layout.html" %}
+
+{% block title %}Scan History - WHAD Analytics{% endblock %}
+
+{% block stylesheets %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/dashboard.css') }}">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+    /* History-specific styles */
+    .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 30px;
+    }
+
+    /* Header */
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 40px;
+        padding: 20px 0;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .header-left {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .header-left h1 {
+        font-size: 2rem;
+        font-weight: 800;
+        background: var(--accent-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 5px;
+    }
+
+    .header-left p {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+    }
+
+    /* History Table */
+    .history-section {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        padding: 25px;
+        margin-bottom: 30px;
+    }
+
+    .history-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+
+    .history-title {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .history-title h2 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .history-count {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .history-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: var(--secondary-bg);
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .history-table th {
+        background: var(--primary-bg);
+        color: var(--text-secondary);
+        font-weight: 600;
+        padding: 15px;
+        text-align: left;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .history-table td {
+        padding: 20px 15px;
+        border-bottom: 1px solid var(--border-color);
+        vertical-align: middle;
+    }
+
+    .history-table tr:hover {
+        background: rgba(59, 130, 246, 0.05);
+    }
+
+    .wallet-info {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .wallet-address {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.85rem;
+        color: var(--text-primary);
+        font-weight: 600;
+    }
+
+    .scan-time {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+    }
+
+    .period-badge {
+        display: inline-block;
+        padding: 4px 8px;
+        background: var(--accent-color);
+        color: white;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+
+    .stat-value {
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .stat-positive {
+        color: var(--success-color);
+    }
+
+    .stat-negative {
+        color: var(--danger-color);
+    }
+
+    .stat-neutral {
+        color: var(--text-secondary);
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 8px;
+    }
+
+    .action-btn {
+        padding: 8px;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border: none;
+    }
+
+    .btn-analyze {
+        background: var(--accent-color);
+        color: white;
+        border: none;
+    }
+
+    .btn-analyze:hover {
+        background: #2563eb;
+        transform: translateY(-1px);
+    }
+
+    .btn-watchlist {
+        background: transparent;
+        color: var(--warning-color);
+        border: 1px solid var(--warning-color);
+    }
+
+    .btn-watchlist:hover {
+        background: var(--warning-color);
+        color: var(--primary-bg);
+    }
+
+    .btn-watchlist-added {
+        background: var(--warning-color);
+        color: var(--primary-bg);
+        border: 1px solid var(--warning-color);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--text-muted);
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        margin-bottom: 20px;
+        opacity: 0.5;
+    }
+
+    .empty-state h3 {
+        font-size: 1.5rem;
+        margin-bottom: 10px;
+        color: var(--text-secondary);
+    }
+
+    .empty-state p {
+        font-size: 1rem;
+        line-height: 1.6;
+    }
+
+    .loading-state {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 15px;
+        padding: 40px;
+        color: var(--text-muted);
+    }
+
+    .loading-spinner {
+        width: 20px;
+        height: 20px;
+        border: 2px solid var(--border-color);
+        border-top: 2px solid var(--accent-color);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1200px) {
+        .history-table {
+            font-size: 0.85rem;
+        }
+        
+        .history-table th,
+        .history-table td {
+            padding: 12px 8px;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .container {
+            padding: 20px;
+        }
+
+        .header-left h1 {
+            font-size: 1.5rem;
+        }
+
+        .history-table {
+            display: block;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+        
+        .history-table th,
+        .history-table td {
+            min-width: 120px;
+        }
+        
+        .wallet-address {
+            font-size: 0.75rem;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            font-size: 0.8rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .history-section {
+            padding: 15px;
+        }
+
+        .history-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- User Top Navigation -->
+{% include 'components/user_nav.html' %}
+
+<div class="container">
+    <!-- Header -->
+    <div class="header">
+        <div class="header-left">
+            <h1><i class="fas fa-history"></i> Scan History</h1>
+            <p>View your recently analyzed wallets and their performance metrics</p>
+        </div>
+    </div>
+
+    <!-- History Section -->
+    <div class="history-section">
+        <div class="history-header">
+            <div class="history-title">
+                <h2>Recently Scanned Wallets</h2>
+                <span class="history-count" id="historyCount">Loading...</span>
+            </div>
+        </div>
+
+        <div id="historyContent">
+            <div class="loading-state">
+                <div class="loading-spinner"></div>
+                <span>Loading scan history...</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // History Management
+    let historyData = [];
+    let userWatchlist = [];
+
+    // Load history on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        loadPageData();
+    });
+
+    async function loadPageData() {
+        try {
+            // Load both watchlist and scan history
+            await Promise.all([
+                loadUserWatchlist(),
+                loadScanHistory()
+            ]);
+            // Render table after both are loaded
+            renderHistoryTable();
+        } catch (error) {
+            console.error('Error loading page data:', error);
+            showError('Error loading page data');
+        }
+    }
+
+    async function loadScanHistory() {
+        try {
+            const response = await fetch('/get_recent_scans');
+            const data = await response.json();
+            
+            if (data.success) {
+                historyData = data.scans || [];
+            } else {
+                throw new Error('Failed to load scan history');
+            }
+        } catch (error) {
+            console.error('Error loading history:', error);
+            throw error;
+        }
+    }
+
+    async function loadUserWatchlist() {
+        try {
+            const response = await fetch('/get_watchlist');
+            const data = await response.json();
+            
+            if (data.success) {
+                userWatchlist = data.watchlist || [];
+            } else {
+                console.warn('Watchlist API returned unsuccessful response:', data);
+                userWatchlist = []; // Set empty array as fallback
+            }
+        } catch (error) {
+            console.error('Error loading watchlist:', error);
+            userWatchlist = []; // Set empty array as fallback
+            // Don't throw error for watchlist - it's not critical for page functionality
+        }
+    }
+
+    function isWalletInWatchlist(walletAddress) {
+        if (!userWatchlist || !Array.isArray(userWatchlist) || !walletAddress) {
+            return false;
+        }
+        return userWatchlist.some(wallet => wallet && wallet.address === walletAddress);
+    }
+
+    function renderHistoryTable() {
+        const historyContent = document.getElementById('historyContent');
+        const historyCount = document.getElementById('historyCount');
+        
+        console.log('Rendering history table with:', {
+            historyData: historyData.length,
+            userWatchlist: userWatchlist.length,
+            watchlistAddresses: userWatchlist.map(w => w.address)
+        });
+        
+        historyCount.textContent = `${historyData.length} scans`;
+
+        if (historyData.length === 0) {
+            historyContent.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-history"></i>
+                    <h3>No Scan History</h3>
+                    <p>Your recently analyzed wallets will appear here.<br>
+                    Start analyzing wallets to build your history.</p>
+                </div>
+            `;
+            return;
+        }
+
+        let tableHTML = `
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Wallet Address</th>
+                        <th>Period</th>
+                        <th>ROI</th>
+                        <th>Win Rate</th>
+                        <th>Copy Score</th>
+                        <th>Trades</th>
+                        <th>Median ROI</th>
+                        <th>Avg ROI</th>
+                        <th>Hold Time (min)</th>
+                        <th>Entry MCAP</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+
+        historyData.forEach(scan => {
+            const roi = parseFloat(scan.roi) || 0;
+            const winRate = parseFloat(scan.win_rate) || 0;
+            const medianRoi = parseFloat(scan.median_roi) || 0;
+            const avgRoi = parseFloat(scan.avg_roi) || 0;
+            const holdTime = parseFloat(scan.median_hold_time) || 0;
+            const entryMcap = parseFloat(scan.entry_mcap) || 0;
+
+            tableHTML += `
+                <tr>
+                    <td>
+                        <div class="wallet-info">
+                            <div class="wallet-address-container">
+                                <span class="wallet-address-text">${scan.wallet_address.slice(0, 6)}...${scan.wallet_address.slice(-4)}</span>
+                                <button class="copy-btn" onclick="copyToClipboard('${scan.wallet_address}', this)" title="Copy Full Address">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                            </div>
+                            <div class="scan-time">${formatTimeAgo(scan.created_at)}</div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="period-badge">${scan.time_period}</span>
+                    </td>
+                    <td>
+                        <span class="stat-value ${roi >= 0 ? 'stat-positive' : 'stat-negative'}">
+                            ${roi >= 0 ? '+' : ''}${roi.toFixed(1)}%
+                        </span>
+                    </td>
+                    <td>
+                        <span class="stat-value ${winRate >= 50 ? 'stat-positive' : 'stat-negative'}">
+                            ${winRate.toFixed(1)}%
+                        </span>
+                    </td>
+                    <td>
+                        <span class="stat-value stat-neutral">
+                            ${scan.copy_score || 'N/A'}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="stat-value stat-neutral">
+                            ${scan.total_trades || 0}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="stat-value ${medianRoi >= 0 ? 'stat-positive' : 'stat-negative'}">
+                            ${medianRoi >= 0 ? '+' : ''}${medianRoi.toFixed(1)}%
+                        </span>
+                    </td>
+                    <td>
+                        <span class="stat-value ${avgRoi >= 0 ? 'stat-positive' : 'stat-negative'}">
+                            ${avgRoi >= 0 ? '+' : ''}${avgRoi.toFixed(1)}%
+                        </span>
+                    </td>
+                    <td>
+                        <span class="stat-value stat-neutral">
+                            ${holdTime > 0 ? holdTime.toFixed(0) + ' min' : 'N/A'}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="stat-value stat-neutral">
+                            ${entryMcap > 0 ? formatNumber(entryMcap) : 'N/A'}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn btn-analyze" onclick="reAnalyze('${scan.wallet_address}', '${scan.time_period}')" title="Re-analyze">
+                                <i class="fas fa-microscope"></i>
+                            </button>
+                            ${isWalletInWatchlist(scan.wallet_address) ? 
+                                `<button class="action-btn btn-watchlist-added" title="Already in Watchlist">
+                                    <i class="fas fa-star"></i>
+                                </button>` :
+                                `<button class="action-btn btn-watchlist" onclick="addToWatchlist('${scan.wallet_address}')" title="Add to Watchlist">
+                                    <i class="fas fa-star"></i>
+                                </button>`
+                            }
+                        </div>
+                    </td>
+                </tr>
+            `;
+        });
+
+        tableHTML += `
+                </tbody>
+            </table>
+        `;
+
+        historyContent.innerHTML = tableHTML;
+    }
+
+    // Utility Functions
+    function formatTimeAgo(dateString) {
+        const date = new Date(dateString);
+        const now = new Date();
+        const diffInSeconds = Math.floor((now - date) / 1000);
+
+        if (diffInSeconds < 60) return 'Just now';
+        if (diffInSeconds < 3600) return Math.floor(diffInSeconds / 60) + 'm ago';
+        if (diffInSeconds < 86400) return Math.floor(diffInSeconds / 3600) + 'h ago';
+        if (diffInSeconds < 2592000) return Math.floor(diffInSeconds / 86400) + 'd ago';
+        return Math.floor(diffInSeconds / 2592000) + 'mo ago';
+    }
+
+    function formatNumber(num) {
+        if (num >= 1e9) return (num / 1e9).toFixed(1) + 'B';
+        if (num >= 1e6) return (num / 1e6).toFixed(1) + 'M';
+        if (num >= 1e3) return (num / 1e3).toFixed(1) + 'K';
+        return num.toString();
+    }
+
+    function showError(message) {
+        const historyContent = document.getElementById('historyContent');
+        historyContent.innerHTML = `
+            <div class="empty-state">
+                <i class="fas fa-exclamation-triangle"></i>
+                <h3>Error Loading History</h3>
+                <p>${message}</p>
+            </div>
+        `;
+    }
+
+    // Action Functions
+    function reAnalyze(walletAddress, timePeriod) {
+        // Navigate to dashboard with pre-filled wallet
+        const dashboardUrl = `/dashboard?wallet=${encodeURIComponent(walletAddress)}&period=${encodeURIComponent(timePeriod)}`;
+        window.location.href = dashboardUrl;
+    }
+
+    async function addToWatchlist(walletAddress) {
+        try {
+            const response = await fetch('/add_to_watchlist', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    wallet_address: walletAddress
+                })
+            });
+
+            const data = await response.json();
+            
+            if (data.success) {
+                // Reload watchlist and re-render table
+                await loadUserWatchlist();
+                renderHistoryTable();
+                
+                // Show success notification if available
+                if (typeof showNotification === 'function') {
+                    showNotification('Wallet added to watchlist successfully!', 'success');
+                }
+            } else {
+                throw new Error(data.message || 'Failed to add to watchlist');
+            }
+        } catch (error) {
+            console.error('Error adding to watchlist:', error);
+            if (typeof showNotification === 'function') {
+                showNotification('Error adding wallet to watchlist', 'error');
+            }
+        }
+    }
+</script>
+{% endblock %} 
